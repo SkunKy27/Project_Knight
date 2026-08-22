@@ -11,7 +11,9 @@ let joueur = {
     xp: 0,
     xpPourNiveauSuivant: 20,
     energie: 0,
-    energieMax: 3
+    energieMax: 3,
+// ==== Ajout d'une propriété pour l'or du joueur ====    
+    or: 0
 };
 
 let inventaire = [
@@ -66,6 +68,11 @@ function afficherEcran(nomEcran) {
     } else if (nomEcran === 'combat') {
         document.getElementById('ecran-combat').classList.add('actif');
         lancerMusique(musiqueCombat);
+    } else if (nomEcran === 'village') {
+        document.getElementById('ecran-village').classList.add('actif');
+        document.getElementById('or-village').textContent = joueur.or;
+//        lancerMusique(musiqueExploration);
+      lancerMusique(musiqueVillage);
     }
 }
 
@@ -76,7 +83,8 @@ function allerZone(nomZone) {
     }
 
     if (nomZone === 'village') {
-        alert("Le village n'est pas encore implémenté !");
+        afficherEcran('village');
+//        alert("Le village n'est pas encore implémenté !");
         return;
     }
 
@@ -120,10 +128,13 @@ const btnNouvellePartie = document.getElementById("btn-nouvelle-partie");
 
 // ===== SON =====
 
+const musiqueVillage = new Audio('sons/musique_village.mp3');
 const musiqueExploration = new Audio('sons/musique_exploration.mp3');
 const musiqueCombat = new Audio('sons/musique_combat.mp3');
+musiqueVillage.loop = true;
 musiqueExploration.loop = true;
 musiqueCombat.loop = true;
+musiqueVillage.volume = 0.3;
 musiqueExploration.volume = 0.3;
 musiqueCombat.volume = 0.3;
 
@@ -160,10 +171,11 @@ btnSon.addEventListener('click', () => {
 
     if (sonActif) {
         const ecranActif = document.getElementById('ecran-combat').classList.contains('actif');
-        lancerMusique(ecranActif ? musiqueCombat : musiqueExploration);
+        lancerMusique(ecranActif ? musiqueCombat : musiqueExploration , musiqueVillage);
     } else {
         musiqueExploration.pause();
         musiqueCombat.pause();
+        musiqueVillage.pause();
     }
 });
 
@@ -177,6 +189,7 @@ function lancerMusique(musique) {
     if (!sonActif) return;
     musiqueExploration.pause();
     musiqueCombat.pause();
+    musiqueVillage.pause();
     musique.currentTime = 0;
     musique.play().catch(() => {
         console.log("Lecture bloquée, en attente d'interaction utilisateur...");
@@ -206,6 +219,10 @@ function majAffichage() {
     btnSouffleDivin.disabled = joueur.energie < joueur.energieMax;
 
     afficherInventaire();
+
+    document.getElementById("texte-or").textContent = `💰 Or: ${joueur.or}`;
+
+
 }
 
 function afficherInventaire() {
@@ -269,6 +286,23 @@ function utiliserObjet(index) {
     sauvegarderPartie();
 }
 
+function acheterPotion() {
+    const prix = 15;
+    if (joueur.or >= prix) {
+        joueur.or -= prix;
+        const potionExistante = inventaire.find(objet => objet.nom === "Potion de vie");
+        if (potionExistante) {
+            potionExistante.quantite++;
+        } else {
+            inventaire.push({ nom: "Potion de vie", quantite: 1, effet: "soin", valeur: 15 });
+        }
+
+        document.getElementById('or-village').textContent = joueur.or;
+        alert("✅ Tu as acheté une Potion de vie !");
+    } else {
+        alert("❌ Pas assez d'or pour acheter une Potion de vie.");
+    }
+}
 // ===== XP / NIVEAU =====
 
 function gagnerXP(montant) {
@@ -396,6 +430,9 @@ function finDeCombat(victoire) {
     desactiverBoutons();
     if (victoire) {
         jouerSon(sonVictoire);
+        const orGagne = Math.floor(Math.random() * 8) + 3; // Gagner entre 3 et 10 pièces d'or
+        joueur.or += orGagne;
+        ecrireLog(`💰 Tu récupères ${orGagne} pièces d'or sur le corps de l'ennemi.`);
         btnRecommencer.textContent = "🗺️ Retour à la carte";
         apresVictoire(zoneActuelle);
     } else {
@@ -452,7 +489,9 @@ function reinitialiserPartie() {
         xp: 0,
         xpPourNiveauSuivant: 20,
         energie: 0,
-        energieMax: 3
+        energieMax: 3,
+// ==== Ajout d'une propriété pour l'or du joueur ====        
+        or: 0
     };
 
     inventaire = [
@@ -503,6 +542,10 @@ document.addEventListener("click", () => {
         musiqueCombat.play().then(() => musiqueCombat.pause()).catch(() => {});
     }
 }, { once: true });
+
+document.getElementById("btn-retour-carte-village").addEventListener("click", () => {
+    afficherEcran('carte');
+});
 
 // ===== DÉMARRAGE =====
 

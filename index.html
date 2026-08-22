@@ -75,6 +75,7 @@
                     <div class="remplissage energie" id="barre-energie"></div>
                 </div>
                 <p id="texte-energie">Énergie: 0 / 3</p>
+                <p id="texte-or">💰 Or: 0</p>
             </div>
 
             <!-- Bloc de l'ennemi -->
@@ -104,6 +105,21 @@
 
         <button id="btn-recommencer" style="display: none;">🔄Recommencer</button>
     </div>
+
+    <!-- ===== ÉCRAN VILLAGE / MARCHAND ===== -->
+     <div id="ecran-village" class="ecran">
+        <h1>🏘️ Village</h1>
+        <p style="text-align: center;">💰 Or : <span id="or-village">0</span>
+        </p>
+        <div id="marchand">
+          <h2>🧙 Marchand ambulant</h2>
+          <div class="item-boutique">
+            <span>🧪 Potion de soin (+15) - 15 or</span>
+            <button onclick="acheterPotion()">Acheter</button>
+          </div>
+        </div>
+        <button id="btn-retour-carte-village">🏞️ Retour à la carte</button>
+     </div>
 
 </div>
 

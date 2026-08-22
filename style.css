@@ -253,3 +253,37 @@ h1 {
 #btn-recommencer:hover {
   background: #cc3d3d;
 }
+
+#ecran-village {
+    text-align: center;
+    padding: 20px;
+}
+
+#marchand {
+    background: #1a1a1a;
+    border: 2px solid #660000;
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 400px;
+    margin: 20px auto;
+}
+
+.item-boutique {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #444;
+}
+
+.item-boutique button {
+    background: #660000;
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    cursor: pointer;
+}
+
+.item-boutique button:hover {
+    background: #880000;
+}
