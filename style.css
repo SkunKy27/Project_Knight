@@ -71,6 +71,49 @@ h1 {
   transition: width 0.4s;
 }
 
+.ecran {
+  display: none;
+}
+
+.ecran.actif {
+  display: block;
+}
+
+.zones-conteneur {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.zone {
+  cursor: pointer;
+  text-align: center;
+  padding: 15px;
+  border: 2px solid #555;
+  border-radius: 10px;
+  background: #222;
+  color: #eee;
+  width: 150px;
+  transition: transform 0.2s;
+}
+
+.zone:hover {
+  transform: scale(1.05);
+  border-color: #ffcc00;
+}
+
+.zone img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.zone.verrouillee {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: grayscale(100%);
+}
+
 #inventaire {
   background-color: #1a1a1a;
   border: 1px solid #444;

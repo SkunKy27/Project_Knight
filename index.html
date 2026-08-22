@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Chevalier des Ténèbres</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>Chevalier des Ténèbres</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <style>
+
+<style>
     .vertical-text {
         position: fixed;
         left: 10px;
@@ -22,65 +23,89 @@
     }
 </style>
 
-<div class="vertical-text">Work in Progress. @SkunKy27</div>
+<div class="vertical-text">En cours de dev</div>
 
-  <div id="jeu">
+<div id="jeu">
     <h1>⚔️ Project Knight ⚔️</h1>
 
-    <div id="inventaire">
-      <h3>Inventaire</h3>
-      <ul id="liste-inventaire"></ul>
+    <!-- ===== ÉCRAN CARTE ===== -->
+    <div id="carte" class="ecran actif">
+        <h1>Carte du Monde</h1>
+        <div class="zones-conteneur">
+            <div class="zone" id="zone-village" onclick="allerZone('village')">
+                <img src="images/map/village.png" alt="Village">
+                <p>Village</p>
+            </div>
+            <div class="zone" id="zone-foret" onclick="allerZone('foret')">
+                <img src="images/map/forest.png" alt="Forêt">
+                <p>Forêt</p>
+            </div>
+            <div class="zone verrouillee" id="zone-donjon" onclick="allerZone('donjon')">
+                <img src="images/map/donjon.png" alt="Donjon">
+                <p>Donjon 🔒</p>
+            </div>
+        </div>
+        <button id="btn-nouvelle-partie">🆕 Nouvelle partie</button>
     </div>
 
-    <div id="zone-combat">
-      <!-- Bloc du joueur -->
-      <div class="personnage" id="bloc-joueur">
-        <img src="images/chevalier.png" alt="Chevalier" class="sprite">
-        <h2>Chevalier</h2>
-        <div class="barre-vie">
-          <div class="remplissage" id="vie-joueur" style="width: 100%;"></div>
-        </div>
-        <p id="texte-vie-joueur">PV: 30 / 30</p>
-        <p id="niveau-joueur">Nv. 1</p>
-        <div class="barre-xp">
-            <div class="remplissage xp" id="barre-xp"></div>
-        </div>
-        <p id="texte-xp">XP: 0 / 20</p>
-      <div class="barre-energie">
-        <div class="remplissage energie" id="barre-energie"></div>
-        </div>
-        <p id="texte-energie">Énergie: 0 / 3</p>
-      </div>
-      
+    <!-- ===== ÉCRAN COMBAT ===== -->
+    <div id="ecran-combat" class="ecran">
 
-      <!-- Bloc de l'ennemi -->
-      <div class="personnage" id="bloc-ennemi">
-        <img src="images/goule.png" alt="Ennemi" class="sprite" id="sprite-ennemi">
-        <h2 id="nom-ennemi">Goule</h2>
-        <div class="barre-vie">
-          <div class="remplissage ennemi" id="vie-ennemi" style="width: 100%;"></div>
+        <div id="inventaire">
+            <h3>Inventaire</h3>
+            <ul id="liste-inventaire"></ul>
         </div>
-        <p id="texte-vie-ennemi">PV: 20 / 20</p>
-      </div>
+
+        <div id="zone-combat">
+            <!-- Bloc du joueur -->
+            <div class="personnage" id="bloc-joueur">
+                <img src="images/chevalier.png" alt="Chevalier" class="sprite">
+                <h2>Chevalier</h2>
+                <div class="barre-vie">
+                    <div class="remplissage" id="vie-joueur" style="width: 100%;"></div>
+                </div>
+                <p id="texte-vie-joueur">PV: 30 / 30</p>
+                <p id="niveau-joueur">Nv. 1</p>
+                <div class="barre-xp">
+                    <div class="remplissage xp" id="barre-xp"></div>
+                </div>
+                <p id="texte-xp">XP: 0 / 20</p>
+                <div class="barre-energie">
+                    <div class="remplissage energie" id="barre-energie"></div>
+                </div>
+                <p id="texte-energie">Énergie: 0 / 3</p>
+            </div>
+
+            <!-- Bloc de l'ennemi -->
+            <div class="personnage" id="bloc-ennemi">
+                <img src="images/goule.png" alt="Ennemi" class="sprite" id="sprite-ennemi">
+                <h2 id="nom-ennemi">Goule</h2>
+                <div class="barre-vie">
+                    <div class="remplissage ennemi" id="vie-ennemi" style="width: 100%;"></div>
+                </div>
+                <p id="texte-vie-ennemi">PV: 20 / 20</p>
+            </div>
+        </div>
+
+        <!-- Journal de combat -->
+        <div id="log"></div>
+
+        <p id="statut-save" style="font-size: 0.8em; color: #888; text-align: center;"></p>
+
+        <!-- Boutons d'action -->
+        <div id="actions">
+            <button id="btn-attaquer">Attaquer</button>
+            <button id="btn-defendre">Défendre</button>
+            <button id="btn-soigner">🙏 Prière</button>
+            <button id="btn-souffle-divin">✨ Souffle Divin (3⚡)</button>
+            <button id="btnSon">🔊</button>
+        </div>
+
+        <button id="btn-recommencer" style="display: none;">🔄Recommencer</button>
     </div>
 
-    <!-- Journal de combat -->
-    <div id="log"></div>
+</div>
 
-    <p id="statut-save" style="font-size: 0.8em; color: #888; text-align: center;"></p>
-
-    <!-- Boutons d'action -->
-    <div id="actions">
-      <button id="btn-attaquer">Attaquer</button>
-      <button id="btn-defendre">Défendre</button>
-      <button id="btn-soigner">🙏 Prière</button>
-      <button id="btn-souffle-divin">✨ Souffle Divin (3⚡)</button>
-      <button id="btnSon">🔊</button>
-    </div>
-
-    <button id="btn-recommencer" style="display: none;">🔄Recommencer</button>
-  </div>
-
-  <script src="script.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
