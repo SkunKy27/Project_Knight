@@ -3,7 +3,7 @@ let joueur = {
     niveau: 1,
     pvMax: 30,
     pv: 30,
-    attaque: 15,
+    attaque: 6,
     defense: 2,
     enDefense: false,
     xp: 0,
