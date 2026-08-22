@@ -17,6 +17,27 @@ h1 {
   margin: 0 auto;
 }
 
+#btn-mute {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 24px;
+    background: none;
+    border: 2px solid #555;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    cursor: pointer;
+}
+
+#btn-mute:hover {
+    background: #ddd;
+}
+
+#carte {
+    position: relative;
+}
+
 #zone-combat {
   display: flex;
   justify-content: space-between;

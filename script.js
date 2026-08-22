@@ -133,6 +133,25 @@ const sonVictoire = new Audio('sons/son_victoire.wav');
 const sonDefaite = new Audio('sons/son_defaite.wav');
 
 let sonActif = true;
+
+// ===== BOUTON MUTE =====
+const btnMute = document.getElementById("btn-mute");
+let sonCoupe = false;
+
+btnMute.addEventListener("click", () => {
+    sonCoupe = !sonCoupe;
+
+    musiqueExploration.muted = sonCoupe;
+    musiqueCombat.muted = sonCoupe;
+
+    // Si tu as d'autres sons (attaque, victoire, etc.), ajoute-les ici aussi :
+    // sonAttaque.muted = sonCoupe;
+    // sonVictoire.muted = sonCoupe;
+
+    btnMute.textContent = sonCoupe ? "🔇" : "🔊";
+});
+
+
 const btnSon = document.getElementById('btnSon');
 
 btnSon.addEventListener('click', () => {
