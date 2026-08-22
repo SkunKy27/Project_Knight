@@ -121,14 +121,37 @@ h1 {
 }
 
 #log {
-  background: #111;
-  border: 1px solid #333;
-  min-height: 100px;
-  padding: 10px;
-  text-align: left;
-  font-style: italic;
-  margin-bottom: 20px;
-  border-radius: 6px;
+    background: #111;
+    border: 1px solid #333;
+    min-height: 100px;
+    padding: 10px;
+    text-align: left;
+    font-style: italic;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    max-height: 100px;      /* hauteur fixe de la zone */
+    overflow-y: auto;       /* scroll vertical automatique si ça déborde */
+    overflow-x: hidden;
+    padding: 15px;
+    scroll-behavior: smooth;
+}
+
+/* Optionnel : personnaliser la barre de scroll pour le style dark fantasy */
+#log::-webkit-scrollbar {
+    width: 8px;
+}
+
+#log::-webkit-scrollbar-track {
+    background: #1a1a1a;
+}
+
+#log::-webkit-scrollbar-thumb {
+    background: #8b0000;
+    border-radius: 4px;
+}
+
+#log::-webkit-scrollbar-thumb:hover {
+    background: #a50000;
 }
 
 #actions button {

@@ -3,7 +3,7 @@ let joueur = {
     niveau: 1,
     pvMax: 30,
     pv: 30,
-    attaque: 6,
+    attaque: 15,
     defense: 2,
     enDefense: false,
     xp: 0,
@@ -106,6 +106,50 @@ const btnDefendre = document.getElementById("btn-defendre");
 const btnSoigner = document.getElementById("btn-soigner");
 const btnRecommencer = document.getElementById("btn-recommencer");
 
+// ===== GESTION DU SON =====
+
+const musiqueExploration = new Audio('sons/musique_exploration.mp3');
+const musiqueCombat = new Audio('sons/musique_combat.mp3');
+musiqueExploration.loop = true;
+musiqueCombat.loop = true;
+musiqueExploration.volume = 0.3;
+musiqueCombat.volume = 0.3;
+
+const sonEpee = new Audio('sons/son_epee.wav');
+const sonDegats = new Audio('sons/son_degats.wav');
+const sonVictoire = new Audio('sons/son_victoire.wav');
+const sonDefaite = new Audio('sons/son_defaite.wav');
+
+let sonActif = true; // pour le bouton mute
+
+const btnSon = document.getElementById('btnSon');
+
+btnSon.addEventListener('click', () => {
+  sonActif = !sonActif;
+  btnSon.textContent = sonActif ? '🔊' : '🔇';
+  
+  if (sonActif) {
+    lancerMusique(musiqueCombat); // ou exploration selon contexte
+  } else {
+    musiqueExploration.pause();
+    musiqueCombat.pause();
+  }
+});
+
+function jouerSon(son) {
+  if (!sonActif) return;
+  son.currentTime = 0;
+  son.play();
+}
+
+function lancerMusique(musique) {
+  if (!sonActif) return;
+  musiqueExploration.pause();
+  musiqueCombat.pause();
+  musique.currentTime = 0;
+  musique.play();
+}
+
 
 function majAffichage() {
     const pourcentJoueur = (joueur.pv / joueur.pvMax) * 100;
@@ -131,7 +175,11 @@ function majAffichage() {
 }
 
 function ecrireLog(message) {
-  log.innerHTML += `<p>${message}</p>`;
+    const logDiv = document.getElementById('log');
+    const nouveauMessage = document.createElement('p');
+    nouveauMessage.innerHTML = message;
+    logDiv.appendChild(nouveauMessage);
+  // log.innerHTML += `<p>${message}</p>`;
   log.scrollTop = log.scrollHeight; // scroll auto vers le bas
 }
 
@@ -158,6 +206,7 @@ function tourJoueur(action) {
     ecrireLog(`⚔️ Tu attaques et infliges ${degats} dégâts à ${ennemi.nom}.`);
 
     joueur.energie = Math.min(joueur.energie + 1, joueur.energieMax);
+    jouerSon(sonEpee);
     flashTouche(spriteEnnemi);
   }
 
@@ -207,6 +256,8 @@ function tourEnnemi() {
   joueur.pv -= degats;
   ecrireLog(`👹 ${ennemi.nom} t'attaque et inflige ${degats} dégâts.`);
 
+  jouerSon(sonDegats);
+
   const spriteJoueur = document.querySelector("#bloc-joueur .sprite");
   flashTouche(spriteJoueur);
 
@@ -231,8 +282,10 @@ function tourEnnemi() {
 function finDeCombat(victoire) {
   desactiverBoutons();
   if (victoire) {
+    jouerSon(sonVictoire);
     btnRecommencer.textContent = "⚔️ Combat suivant";
   } else {
+    jouerSon(sonDefaite);
     btnRecommencer.textContent = "🔄 Recommencer l'aventure";
   }
   btnRecommencer.style.display = "inline-block";
@@ -300,6 +353,8 @@ function demarrerCombat() {
   // Réactiver les boutons de combat, cacher le bouton recommencer
   reactiverBoutons();
   btnRecommencer.style.display = "none";
+
+  lancerMusique(musiqueCombat);
 }
 
 function flashTouche(element) {
