@@ -8,6 +8,16 @@
 <body>
 
 <style>
+    .follow-text {
+        position: fixed;
+        right: 10px;
+    }
+    .follow-text2 {
+        position: fixed;
+        right: 10px;
+        top: 5%;
+    }
+        
     .vertical-text {
         position: fixed;
         left: 10px;
@@ -22,8 +32,10 @@
         z-index: 1000;
     }
 </style>
+<div class="follow-text">Add me on :</div>
+<div class="follow-text2"><a href="https://discord.gg/b5EJvVXks" target="_blank">discord</a></div>
 
-<div class="vertical-text">En cours de dev</div>
+<div class="vertical-text">En cours de dev </div>
 
 <div id="jeu">
     <h1>⚔️ Project Knight ⚔️</h1>
@@ -47,6 +59,7 @@
             </div>
         </div>
         <button id="btn-nouvelle-partie">🆕 Nouvelle partie</button>
+        <button id="btn-inventaire-menu">🧪</button>
     </div>
 
     <!-- ===== ÉCRAN COMBAT ===== -->
@@ -103,25 +116,67 @@
             <button id="btnSon">🔊</button>
         </div>
 
+        <button id="btn-continuer-combat" style="display: none;">⚔️ Continuer les combats</button>
         <button id="btn-recommencer" style="display: none;">🔄Recommencer</button>
     </div>
+    <!--- ÉCRAN INVENTAIRE --->
+    <div id="ecran-inventaire" class="ecran">
+    <h2>🎒 Inventaire</h2>
+    
+    <div id="liste-inventaire-menu">
+    </div>
+
+    <button id="btn-retour-carte-inventaire">🗺️ Retour à la carte</button>
+</div>
 
     <!-- ===== ÉCRAN VILLAGE / MARCHAND ===== -->
      <div id="ecran-village" class="ecran">
-        <h1>🏘️ Village</h1>
+        <h2>🏘️ Village</h2>
+        <p>Bienvenue au village !</p>
         <p style="text-align: center;">💰 Or : <span id="or-village">0</span>
         </p>
-        <div id="marchand">
-          <h2>🧙 Marchand ambulant</h2>
+
+        <div class="menu-village">
+          <button id="btn-marchand" class="bouton-lieu">🛒 Marchand ambulant</button>
+          <button id="btn-taverne" class="bouton-lieu">🍺 Taverne</button>
+          <button id="btn-Barde" class="bouton-lieu">🎶Barde</button>
+        </div>
+
+        <button id="btn-retour-carte-village">🏞️ Retour à la carte</button>
+        
+    
+
+        
+
+
+    </div>
+        <div id="ecran-marchand" class="ecran">
+          <h2>🛒 Marchand ambulant</h2>
+          <p style="text-align: center;">💰 Or : <span id="or-marchand"></span></p>
           <div class="item-boutique">
             <span>🧪 Potion de soin (+15) - 15 or</span>
             <button onclick="acheterPotion()">Acheter</button>
           </div>
+          <button id="btn-retour-village-depuis-marchand">🏘️ Retour au village</button>
         </div>
-        <button id="btn-retour-carte-village">🏞️ Retour à la carte</button>
-     </div>
+        <div id="ecran-taverne" class="ecran">
+          <h2>🍺 Taverne</h2>
+            <p style="text-align: center;">💰 Or : <span id="or-taverne"></span></p>
+          <p>Bienvenue à la taverne !</p>
+          <p>Vous pouvez vous reposer ici pour récupérer de l'énergie.</p>
+          <div class="item-taverne">
+            <span>🛏️ Se reposer (5 or)</span>
+          <button onclick="seReposer()">Se reposer</button>
+            </div>
+          <button id="btn-retour-village-depuis-taverne">🏘️ Retour au village</button>
+        </div>
+        <div id="ecran-barde" class="ecran">
+            <h2>📜 Journal des quêtes</h2>
+            <div id="liste-quetes"></div>
+            <button id="btn-retour-village-depuis-barde">🏘️ Retour au village</button>
+        </div>
 
-</div>
+
 
 <script src="script.js"></script>
 </body>
