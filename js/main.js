@@ -29,6 +29,9 @@ btnRetourVillageDepuisTaverne.addEventListener("click", () => {
 btnInventaire.addEventListener("click", () => {
     afficherEcran('inventaireMenu');
 });
+btnInventaireDepuisMarchand.addEventListener("click", () => {
+    afficherEcran('inventaireMenu');
+});
 btnRetourVillageDepuisInventaire.addEventListener("click", () => {
     afficherEcran('carte');
 })

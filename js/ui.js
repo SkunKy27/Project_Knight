@@ -29,6 +29,7 @@ const btnTaverne = document.getElementById("btn-taverne");
 const btnRetourVillageDepuisMarchand = document.getElementById("btn-retour-village-depuis-marchand");
 const btnRetourVillageDepuisTaverne = document.getElementById("btn-retour-village-depuis-taverne");
 const btnInventaire = document.getElementById("btn-inventaire-menu");
+const btnInventaireDepuisMarchand = document.getElementById("btn-inventaire-depuis-marchand");
 const btnRetourVillageDepuisInventaire = document.getElementById("btn-retour-carte-inventaire");
 const btnBarde = document.getElementById("btn-Barde");
 const btnRetourVillageDepuisBarde = document.getElementById("btn-retour-village-depuis-barde");

@@ -299,7 +299,7 @@ h1 {
 }
 
 
-#btn-retour-village-depuis-marchand, #btn-retour-village-depuis-taverne, #btn-retour-village-depuis-barde, #btn-retour-carte-inventaire {
+#btn-retour-village-depuis-marchand, #btn-retour-village-depuis-taverne, #btn-retour-village-depuis-barde, #btn-retour-carte-inventaire, #btn-inventaire-depuis-marchand {
     background: #a83232;
     color: white;
     border: none;
