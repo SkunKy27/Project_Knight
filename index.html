@@ -44,20 +44,24 @@
     <div id="carte" class="ecran actif">
         <h1>Carte du Monde</h1>
         <button id="btn-mute">🔊</button>
-        <div class="zones-conteneur">
-            <div class="zone" id="zone-village" onclick="allerZone('village')">
-                <img src="images/map/village.png" alt="Village">
-                <p>Village</p>
-            </div>
-            <div class="zone" id="zone-foret" onclick="allerZone('foret')">
-                <img src="images/map/forest.png" alt="Forêt">
-                <p>Forêt</p>
-            </div>
-            <div class="zone verrouillee" id="zone-donjon" onclick="allerZone('donjon')">
-                <img src="images/map/donjon.png" alt="Donjon">
-                <p>Donjon 🔒</p>
-            </div>
-        </div>
+        <div class="carte-monde">
+    <img src="images/map/fond_carte.jpeg" alt="Carte du monde" class="fond-carte">
+
+    <div class="zone-carte" id="zone-village" onclick="allerZone('village')" style="top: 32%; left: 28%;">
+        <img src="images/map/village.png" alt="Village">
+        <p>Village</p>
+    </div>
+
+    <div class="zone-carte" id="zone-foret" onclick="allerZone('foret')" style="top: 69%; left: 30%;">
+        <img src="images/map/forest.png" alt="Forêt">
+        <p>Forêt</p>
+    </div>
+
+    <div class="zone-carte verrouillee" id="zone-donjon" onclick="allerZone('donjon')" style="top: 72%; left: 69%;">
+        <img src="images/map/donjon.png" alt="Donjon">
+        <p>Donjon 🔒</p>
+    </div>
+</div>
         <button id="btn-nouvelle-partie">🆕 Nouvelle partie</button>
         <button id="btn-inventaire-menu">🧪</button>
     </div>
@@ -153,10 +157,16 @@
         <div id="ecran-marchand" class="ecran">
           <h2>🛒 Marchand ambulant</h2>
           <p style="text-align: center;">💰 Or : <span id="or-marchand"></span></p>
+          <p style="text-align: center;">🔑 Clefs : <span id="clefs-marchand"></span></p>
           <div class="item-boutique">
             <span>🧪 Potion de soin (+15) - 15 or</span>
             <button onclick="acheterPotion()">Acheter</button>
           </div>
+          <div class="item-boutique">
+            <span>📦 Coffre mystère - 1 clefs</span>
+            <button onclick="ouvrirCoffre()">Ouvrir</button>
+          </div>
+          <button onclick="afficherEcran('inventaire')">🎒 Voir mon inventaire</button>
           <button id="btn-retour-village-depuis-marchand">🏘️ Retour au village</button>
         </div>
         <div id="ecran-taverne" class="ecran">
@@ -178,6 +188,13 @@
 
 
 
-<script src="script.js"></script>
+<script src="js/donnees.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/zone.js"></script>
+<script src="js/quetes.js"></script>
+<script src="js/joueur.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/sauvegarde.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

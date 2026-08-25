@@ -19,7 +19,7 @@ h1 {
 
 #btn-mute {
     position: absolute;
-    top: 15px;
+    top: 10px;
     right: 15px;
     font-size: 24px;
     background: none;
@@ -299,7 +299,7 @@ h1 {
 }
 
 
-#btn-retour-village-depuis-marchand, #btn-retour-village-depuis-taverne, #btn-retour-village-depuis-barde {
+#btn-retour-village-depuis-marchand, #btn-retour-village-depuis-taverne, #btn-retour-village-depuis-barde, #btn-retour-carte-inventaire {
     background: #a83232;
     color: white;
     border: none;
@@ -439,5 +439,63 @@ h1 {
 
 .item-quete button:hover {
     background: #880000;
+}
+
+.carte-monde {
+    position: relative;
+    max-width: 700px;
+    margin: 20px auto;
+}
+
+.fond-carte {
+    width: 100%;
+    border-radius: 12px;
+    display: block;
+}
+
+.zone-carte {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    text-align: center;
+    width: 90px;
+    transition: transform 0.2s;
+}
+
+.zone-carte img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #ffcc00;
+    box-shadow: 0 0 12px rgba(255, 204, 0, 0.6);
+    animation: pulse-zone 2s infinite;
+}
+
+.zone-carte p {
+    color: #fff;
+    text-shadow: 2px 2px 3px black;
+    font-weight: bold;
+    margin: 5px 0 0;
+}
+
+.zone-carte:hover {
+    transform: translate(-50%, -50%) scale(1.15);
+}
+
+.zone-carte.verrouillee img {
+    border-color: #555;
+    box-shadow: none;
+    filter: grayscale(100%);
+    animation: none;
+}
+
+.zone-carte.verrouillee {
+    cursor: not-allowed;
+}
+
+@keyframes pulse-zone {
+    0%, 100% { box-shadow: 0 0 12px rgba(255, 204, 0, 0.6); }
+    50% { box-shadow: 0 0 22px rgba(255, 204, 0, 1); }
 }
 
