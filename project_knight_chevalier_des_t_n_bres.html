@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Knight — Chevalier des Ténèbres</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-obsidian: #0a0a0d;
+            --bg-panel: #121218;
+            --bg-card: #171720;
+            --parchment: #e5dec9;
+            --parchment-dim: #a89f8a;
+            --crimson: #9e2a2b;
+            --crimson-bright: #d1383a;
+            --gold: #d4af37;
+            --gold-dim: #8f7420;
+            --spectral: #4a7c9b;
+            --spectral-bright: #68b0dc;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: var(--parchment);
+            font-family: 'Crimson Pro', Georgia, serif;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(158, 42, 43, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(74, 124, 155, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, #101016 0%, #070709 100%);
+        }
+
+        .font-display {
+            font-family: 'Cinzel', Georgia, serif;
+        }
+
+        /* Canvas des braises / cendres en arrière-plan */
+        #embers-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Cadres gothiques */
+        .gothic-panel {
+            background: linear-gradient(180deg, rgba(22, 22, 30, 0.94) 0%, rgba(12, 12, 17, 0.96) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow:
+                0 12px 40px rgba(0, 0, 0, 0.75),
+                inset 0 1px 0 rgba(229, 222, 201, 0.08),
+                inset 0 0 24px rgba(0, 0, 0, 0.6);
+        }
+
+        .gothic-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.55), transparent);
+        }
+
+        /* Écrans */
+        .screen {
+            display: none;
+            animation: fadeInScreen 0.35s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+        @keyframes fadeInScreen {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Boutons gothiques */
+        .btn-gothic {
+            position: relative;
+            font-family: 'Cinzel', Georgia, serif;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: linear-gradient(180deg, #252024 0%, #141115 100%);
+            color: var(--parchment);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        .btn-gothic:hover:not(:disabled) {
+            border-color: var(--gold);
+            background: linear-gradient(180deg, #332729 0%, #1d1416 100%);
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.28);
+            transform: translateY(-1px);
+        }
+        .btn-gothic:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        .btn-gothic:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+
+        .btn-crimson {
+            border-color: rgba(209, 56, 58, 0.7);
+            background: linear-gradient(180deg, #6e1c1e 0%, #3d0f11 100%);
+        }
+        .btn-crimson:hover:not(:disabled) {
+            border-color: #ff6b6d;
+            background: linear-gradient(180deg, #8c2326 0%, #521417 100%);
+            box-shadow: 0 0 18px rgba(158, 42, 43, 0.55);
+        }
+
+        .btn-gold {
+            border-color: rgba(212, 175, 55, 0.85);
+            background: linear-gradient(180deg, #755b14 0%, #3f3008 100%);
+            color: #fff6d6;
+        }
+        .btn-gold:hover:not(:disabled) {
+            border-color: #ffe07d;
+            background: linear-gradient(180deg, #94741c 0%, #54400b 100%);
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.6);
+        }
+
+        .btn-spectral {
+            border-color: rgba(104, 176, 220, 0.65);
+            background: linear-gradient(180deg, #1f4054 0%, #102330 100%);
+            color: #d9f1ff;
+        }
+        .btn-spectral:hover:not(:disabled) {
+            border-color: #96d6ff;
+            background: linear-gradient(180deg, #29546e 0%, #163040 100%);
+            box-shadow: 0 0 18px rgba(74, 124, 155, 0.5);
+        }
+
+        /* Barres de stats */
+        .stat-bar-track {
+            background: rgba(5, 5, 8, 0.85);
+            border: 1px solid rgba(229, 222, 201, 0.16);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bar-hp {
+            background: linear-gradient(90deg, #6b1517, #b83234, #d94a4c);
+            box-shadow: 0 0 10px rgba(158, 42, 43, 0.6);
+        }
+        .bar-hp-enemy {
+            background: linear-gradient(90deg, #541428, #9e2a2b, #cf3f3f);
+            box-shadow: 0 0 10px rgba(158, 42, 43, 0.55);
+        }
+        .bar-xp {
+            background: linear-gradient(90deg, #7d6214, #d4af37, #f2d56d);
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.45);
+        }
+        .bar-energy {
+            background: linear-gradient(90deg, #234963, #4a7c9b, #73c2f5);
+            box-shadow: 0 0 10px rgba(115, 194, 245, 0.5);
+        }
+
+        /* Boss aura */
+        .boss-card {
+            border-color: rgba(209, 56, 58, 0.85) !important;
+            box-shadow:
+                0 0 28px rgba(158, 42, 43, 0.45),
+                inset 0 0 30px rgba(158, 42, 43, 0.2) !important;
+            animation: bossPulse 2.4s ease-in-out infinite;
+        }
+        @keyframes bossPulse {
+            0%, 100% { box-shadow: 0 0 22px rgba(158, 42, 43, 0.4), inset 0 0 24px rgba(158, 42, 43, 0.18); }
+            50% { box-shadow: 0 0 38px rgba(209, 56, 58, 0.72), inset 0 0 36px rgba(158, 42, 43, 0.3); }
+        }
+
+        /* Animations de combat */
+        .shake {
+            animation: screenShake 0.35s ease;
+        }
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-8px, 4px); }
+            40% { transform: translate(8px, -4px); }
+            60% { transform: translate(-6px, -3px); }
+            80% { transform: translate(6px, 3px); }
+        }
+
+        .hit-flash {
+            animation: hitFlash 0.32s ease;
+        }
+        @keyframes hitFlash {
+            0% { filter: brightness(2.4) drop-shadow(0 0 18px rgba(255, 60, 60, 0.95)); transform: scale(1.04); }
+            100% { filter: brightness(1); transform: scale(1); }
+        }
+
+        .holy-flash {
+            animation: holyFlash 0.55s ease;
+        }
+        @keyframes holyFlash {
+            0% { filter: brightness(2.6) drop-shadow(0 0 26px rgba(255, 224, 120, 1)); transform: scale(1.08); }
+            100% { filter: brightness(1); transform: scale(1); }
+        }
+
+        .heal-flash {
+            animation: healFlash 0.5s ease;
+        }
+        @keyframes healFlash {
+            0% { filter: brightness(1.6) drop-shadow(0 0 18px rgba(115, 224, 155, 0.9)); }
+            100% { filter: brightness(1); }
+        }
+
+        /* Nombres flottants */
+        .floating-number {
+            position: absolute;
+            font-family: 'Cinzel', Georgia, serif;
+            font-weight: 900;
+            pointer-events: none;
+            z-index: 30;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+            animation: floatUp 1.05s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+            white-space: nowrap;
+        }
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translate(-50%, 10px) scale(0.75); }
+            18% { opacity: 1; transform: translate(-50%, -10px) scale(1.18); }
+            100% { opacity: 0; transform: translate(-50%, -62px) scale(0.95); }
+        }
+
+        /* Carte du monde */
+        .map-node {
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+        .map-node:hover:not(.locked) {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        .map-node.locked {
+            filter: grayscale(0.85) opacity(0.6);
+            cursor: not-allowed;
+        }
+        .map-node-ring {
+            animation: ringPulse 2.8s ease-in-out infinite;
+        }
+        @keyframes ringPulse {
+            0%, 100% { box-shadow: 0 0 14px rgba(212, 175, 55, 0.45); }
+            50% { box-shadow: 0 0 28px rgba(212, 175, 55, 0.9); }
+        }
+
+        /* Fog animation on map */
+        .fog-layer {
+            animation: fogDrift 18s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes fogDrift {
+            from { transform: translateX(-3%) opacity(0.35); }
+            to { transform: translateX(3%) opacity(0.55); }
+        }
+
+        /* Scrollbar gothique */
+        .gothic-scroll::-webkit-scrollbar {
+            width: 7px;
+        }
+        .gothic-scroll::-webkit-scrollbar-track {
+            background: #0d0d12;
+            border-radius: 4px;
+        }
+        .gothic-scroll::-webkit-scrollbar-thumb {
+            background: #5c1c1e;
+            border-radius: 4px;
+        }
+        .gothic-scroll::-webkit-scrollbar-thumb:hover {
+            background: #8a282b;
+        }
+
+        /* Toast de notification */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast {
+            animation: toastIn 0.3s ease, toastOut 0.35s ease 2.4s forwards;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(20px); }
+        }
+    </style>
+</head>
+<body class="selection:bg-red-900 selection:text-amber-100">
+
+    <!-- Fond animé de braises & cendres -->
+    <canvas id="embers-canvas"></canvas>
+
+    <!-- Conteneur de toasts (notifications) -->
+    <div id="toast-container"></div>
+
+    <!-- Modale personnalisée (jamais d'alert/confirm) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="gothic-panel rounded-2xl max-w-md w-full p-6 text-center relative">
+            <h3 id="modal-title" class="font-display text-2xl font-bold text-amber-300 mb-3">Titre</h3>
+            <p id="modal-message" class="text-lg text-[#e5dec9] leading-relaxed mb-6">Message</p>
+            <div id="modal-buttons" class="flex justify-center gap-3 flex-wrap"></div>
+        </div>
+    </div>
+
+    <div class="app-shell max-w-5xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+        <!-- En-tête & barre de stats globale -->
+        <header class="gothic-panel rounded-2xl p-3 sm:p-4 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center justify-between sm:justify-start gap-3">
+                    <div class="w-10 h-10 rounded-full border border-amber-500/60 bg-black/60 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z"/>
+                            <path d="M12 7v10M8.5 10.5L12 7l3.5 3.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-display text-xl sm:text-2xl font-black tracking-wider text-amber-300 leading-none">
+                            PROJECT KNIGHT
+                        </h1>
+                        <p class="text-xs sm:text-sm italic text-[#a89f8a]">Chevalier des Ténèbres</p>
+                    </div>
+                </div>
+
+                <!-- Contrôles rapides -->
+                <div class="flex items-center gap-2 flex-wrap justify-end">
+                    <button id="btn-nav-carte" class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" title="Carte du Monde">
+                        🗺️ Carte
+                    </button>
+                    <button id="btn-nav-inventaire" class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" title="Inventaire">
+                        🎒 Sac
+                    </button>
+                    <button id="btn-mute-global" class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" title="Couper / activer le son">
+                        🔊
+                    </button>
+                    <button id="btn-reset-global" class="btn-gothic btn-crimson rounded-lg px-3 py-2 text-xs sm:text-sm" title="Nouvelle partie">
+                        🆕
+                    </button>
+                </div>
+            </div>
+
+            <div class="gothic-divider my-3"></div>
+
+            <!-- Stats rapides du héros -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs sm:text-sm">
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-[#a89f8a]">Niveau</span>
+                    <span id="hud-niveau" class="font-display font-bold text-amber-300">Nv. 1</span>
+                </div>
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-[#a89f8a]">PV</span>
+                    <span id="hud-pv" class="font-bold text-red-400">30 / 30</span>
+                </div>
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-[#a89f8a]">XP</span>
+                    <span id="hud-xp" class="font-bold text-amber-200">0 / 20</span>
+                </div>
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-[#a89f8a]">Or</span>
+                    <span id="hud-or" class="font-bold text-amber-400">0</span>
+                </div>
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between col-span-2 sm:col-span-1">
+                    <span class="text-[#a89f8a]">Clefs de Fer</span>
+                    <span id="hud-clefs" class="font-bold text-sky-300">0 🔑</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===================================================== -->
+        <!-- 1. ÉCRAN : CARTE DU MONDE                             -->
+        <!-- ===================================================== -->
+        <section id="screen-carte" class="screen active">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#e5dec9]">Carte du Royaume</h2>
+                        <p class="text-sm sm:text-base text-[#a89f8a]">Choisissez votre destination, Chevalier.</p>
+                    </div>
+                    <div id="map-boss-progress" class="text-xs sm:text-sm bg-black/50 border border-amber-500/30 rounded-lg px-3 py-2 text-amber-200">
+                        Forêt : 0 / 5 avant le Boss
+                    </div>
+                </div>
+
+                <!-- Carte SVG interactive -->
+                <div class="relative w-full aspect-[16/10] sm:aspect-[16/8.5] rounded-xl overflow-hidden border border-amber-500/30 bg-[#0d0d12]">
+                    <svg viewBox="0 0 800 450" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <radialGradient id="mapBg" cx="50%" cy="50%" r="70%">
+                                <stop offset="0%" stop-color="#1e1b18"/>
+                                <stop offset="55%" stop-color="#121114"/>
+                                <stop offset="100%" stop-color="#070709"/>
+                            </radialGradient>
+                            <radialGradient id="forestGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#1f3b2c" stop-opacity="0.65"/>
+                                <stop offset="100%" stop-color="#1f3b2c" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="dungeonGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#6b1d20" stop-opacity="0.65"/>
+                                <stop offset="100%" stop-color="#6b1d20" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="villageGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#8f6b24" stop-opacity="0.55"/>
+                                <stop offset="100%" stop-color="#8f6b24" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Fond parchemin sombre -->
+                        <rect width="800" height="450" fill="url(#mapBg)"/>
+
+                        <!-- Reliefs montagneux -->
+                        <g fill="#19181f" stroke="#2c2930" stroke-width="1.5" opacity="0.9">
+                            <path d="M0 160 L70 90 L135 145 L210 75 L295 160 Z"/>
+                            <path d="M490 155 L560 70 L625 130 L710 55 L800 155 Z"/>
+                            <path d="M270 390 L330 330 L395 375 L460 320 L535 390 Z"/>
+                        </g>
+
+                        <!-- Rivière spectrale -->
+                        <path d="M0 320 Q 160 280 280 350 T 560 310 T 800 360" fill="none" stroke="#213542" stroke-width="16" opacity="0.7"/>
+                        <path d="M0 320 Q 160 280 280 350 T 560 310 T 800 360" fill="none" stroke="#3c6078" stroke-width="3" opacity="0.5"/>
+
+                        <!-- Halos des zones -->
+                        <circle cx="195" cy="185" r="105" fill="url(#villageGlow)"/>
+                        <circle cx="395" cy="295" r="115" fill="url(#forestGlow)"/>
+                        <circle cx="620" cy="215" r="120" fill="url(#dungeonGlow)"/>
+
+                        <!-- Arbres stylisés de la Forêt -->
+                        <g fill="#162920" stroke="#2a4738" stroke-width="1" opacity="0.85">
+                            <polygon points="340,265 352,235 364,265"/>
+                            <polygon points="425,270 439,236 453,270"/>
+                            <polygon points="365,340 378,308 391,340"/>
+                            <polygon points="445,335 457,305 469,335"/>
+                            <polygon points="325,315 336,288 347,315"/>
+                        </g>
+
+                        <!-- Chemins pointillés -->
+                        <path d="M195 185 Q 280 245 395 295" fill="none" stroke="#d4af37" stroke-width="3" stroke-dasharray="7,7" opacity="0.65"/>
+                        <path d="M395 295 Q 520 280 620 215" fill="none" stroke="#9e2a2b" stroke-width="3" stroke-dasharray="7,7" opacity="0.65"/>
+
+                        <!-- Rose des vents -->
+                        <g transform="translate(82, 378)" opacity="0.45" stroke="#d4af37" fill="none">
+                            <circle r="28" stroke-width="1"/>
+                            <path d="M0 -34 L5 -5 L34 0 L5 5 L0 34 L-5 5 L-34 0 L-5 -5 Z" fill="#d4af37" fill-opacity="0.25"/>
+                            <text x="0" y="-38" text-anchor="middle" fill="#e5dec9" font-size="11" font-family="Cinzel">N</text>
+                        </g>
+
+                        <!-- Brume légère -->
+                        <ellipse class="fog-layer" cx="400" cy="400" rx="450" ry="70" fill="#1a1d24" opacity="0.4"/>
+                    </svg>
+
+                    <!-- Nœud : Village -->
+                    <button id="node-village" class="map-node absolute cursor-pointer flex flex-col items-center focus:outline-none" style="top: 41%; left: 24.5%; transform: translate(-50%, -50%);">
+                        <div class="map-node-ring w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#1a1510] border-2 border-amber-400 flex items-center justify-center p-2">
+                            <svg viewBox="0 0 24 24" class="w-9 h-9 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M3 11l9-7 9 7"/>
+                                <path d="M5 10v10h14V10"/>
+                                <path d="M10 20v-5h4v5"/>
+                            </svg>
+                        </div>
+                        <span class="mt-2 px-2.5 py-0.5 rounded bg-black/80 border border-amber-500/40 font-display text-xs sm:text-sm font-bold text-amber-200 whitespace-nowrap">
+                            Havre des Cendres
+                        </span>
+                    </button>
+
+                    <!-- Nœud : Forêt Maudite -->
+                    <button id="node-foret" class="map-node absolute cursor-pointer flex flex-col items-center focus:outline-none" style="top: 66%; left: 49.5%; transform: translate(-50%, -50%);">
+                        <div class="map-node-ring w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#0f1c15] border-2 border-emerald-400/80 flex items-center justify-center p-2">
+                            <svg viewBox="0 0 24 24" class="w-9 h-9 text-emerald-300" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M12 2L6 10h3l-4 7h14l-4-7h3L12 2z"/>
+                                <path d="M12 17v5"/>
+                            </svg>
+                        </div>
+                        <span class="mt-2 px-2.5 py-0.5 rounded bg-black/80 border border-emerald-500/40 font-display text-xs sm:text-sm font-bold text-emerald-200 whitespace-nowrap">
+                            Forêt Maudite
+                        </span>
+                    </button>
+
+                    <!-- Nœud : Donjon Oublié -->
+                    <button id="node-donjon" class="map-node locked absolute flex flex-col items-center focus:outline-none" style="top: 47%; left: 77.5%; transform: translate(-50%, -50%);" title="Vainquez le Boss de la Forêt Maudite pour déverrouiller">
+                        <div id="node-donjon-ring" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#1c0f11] border-2 border-red-500/70 flex items-center justify-center p-2 relative">
+                            <svg viewBox="0 0 24 24" class="w-9 h-9 text-red-400" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M4 21V9l4-4 4 4 4-4 4 4v12H4z"/>
+                                <path d="M10 21v-5a2 2 0 0 1 4 0v5"/>
+                            </svg>
+                            <span id="donjon-lock-badge" class="absolute -top-1 -right-1 text-base">🔒</span>
+                        </div>
+                        <span id="donjon-label" class="mt-2 px-2.5 py-0.5 rounded bg-black/80 border border-red-500/40 font-display text-xs sm:text-sm font-bold text-red-300 whitespace-nowrap">
+                            Donjon Oublié 🔒
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Légende rapide -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-sm">
+                    <div class="bg-black/40 border border-amber-500/20 rounded-xl p-3">
+                        <p class="font-display font-bold text-amber-300">🏘️ Havre des Cendres</p>
+                        <p class="text-[#a89f8a] text-xs mt-1">Marchand, Taverne et Journal des quêtes du Barde.</p>
+                    </div>
+                    <div class="bg-black/40 border border-emerald-500/20 rounded-xl p-3">
+                        <p class="font-display font-bold text-emerald-300">🌲 Forêt Maudite</p>
+                        <p class="text-[#a89f8a] text-xs mt-1">Créatures de l'ombre et leur boss : le <strong class="text-emerald-200">Troll Affamé</strong>.</p>
+                    </div>
+                    <div class="bg-black/40 border border-red-500/20 rounded-xl p-3">
+                        <p class="font-display font-bold text-red-300">🏰 Donjon Oublié</p>
+                        <p class="text-[#a89f8a] text-xs mt-1">Débloqué après le Boss de la Forêt. Gardé par le <strong class="text-red-200">Seigneur des Cendres</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 2. ÉCRAN : COMBAT                                     -->
+        <!-- ===================================================== -->
+        <section id="screen-combat" class="screen">
+            <div id="combat-arena" class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span id="combat-zone-badge" class="font-display text-xs uppercase tracking-widest px-2.5 py-1 rounded bg-emerald-950/70 border border-emerald-500/40 text-emerald-300">
+                            Forêt Maudite
+                        </span>
+                        <h2 id="combat-turn-text" class="font-display text-lg sm:text-xl font-bold text-amber-200 mt-1">
+                            Votre tour
+                        </h2>
+                    </div>
+                    <button id="btn-combat-flee" class="btn-gothic rounded-lg px-3 py-1.5 text-xs sm:text-sm">
+                        ↩️ Replier
+                    </button>
+                </div>
+
+                <!-- Cartes des combattants -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <!-- Joueur -->
+                    <div id="card-player" class="relative bg-[#14141c] border border-amber-500/35 rounded-xl p-4 flex flex-col items-center">
+                        <div id="player-sprite-wrap" class="relative w-32 h-32 sm:w-36 sm:h-36 mb-2 flex items-center justify-center rounded-xl bg-gradient-to-b from-amber-900/20 to-black/60 border border-amber-500/25">
+                            <!-- SVG Chevalier injecté via JS -->
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-amber-200">Chevalier</h3>
+                        <p id="player-stats-mini" class="text-xs text-[#a89f8a] mb-3">ATQ 6 • DÉF 2</p>
+
+                        <!-- PV -->
+                        <div class="w-full mb-2">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-red-300 font-semibold">Points de Vie</span>
+                                <span id="combat-player-hp-text" class="font-bold">30 / 30</span>
+                            </div>
+                            <div class="stat-bar-track h-4">
+                                <div id="combat-player-hp-bar" class="bar-fill bar-hp" style="width: 100%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- XP -->
+                        <div class="w-full mb-2">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-amber-300 font-semibold">Expérience</span>
+                                <span id="combat-player-xp-text">0 / 20</span>
+                            </div>
+                            <div class="stat-bar-track h-2.5">
+                                <div id="combat-player-xp-bar" class="bar-fill bar-xp" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Énergie -->
+                        <div class="w-full">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-sky-300 font-semibold">Énergie Sacrée</span>
+                                <span id="combat-player-energy-text">0 / 3 ⚡</span>
+                            </div>
+                            <div class="stat-bar-track h-2.5">
+                                <div id="combat-player-energy-bar" class="bar-fill bar-energy" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ennemi -->
+                    <div id="card-enemy" class="relative bg-[#14141c] border border-red-500/35 rounded-xl p-4 flex flex-col items-center">
+                        <div id="enemy-sprite-wrap" class="relative w-32 h-32 sm:w-36 sm:h-36 mb-2 flex items-center justify-center rounded-xl bg-gradient-to-b from-red-900/25 to-black/60 border border-red-500/25">
+                            <!-- SVG Ennemi injecté via JS -->
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="combat-enemy-name" class="font-display text-xl font-bold text-red-300">Ennemi</h3>
+                            <span id="combat-boss-tag" class="hidden text-[10px] font-display font-bold uppercase px-2 py-0.5 rounded bg-red-800 border border-red-400 text-white">Boss</span>
+                        </div>
+                        <p id="enemy-stats-mini" class="text-xs text-[#a89f8a] mb-3">ATQ 4 • DÉF 1</p>
+
+                        <!-- PV Ennemi -->
+                        <div class="w-full mt-auto mb-2">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-red-300 font-semibold">Vitalité adverse</span>
+                                <span id="combat-enemy-hp-text" class="font-bold">18 / 18</span>
+                            </div>
+                            <div class="stat-bar-track h-4">
+                                <div id="combat-enemy-hp-bar" class="bar-fill bar-hp-enemy" style="width: 100%;"></div>
+                            </div>
+                        </div>
+
+                        <p id="combat-enemy-desc" class="text-xs italic text-[#a89f8a] text-center mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Journal de combat -->
+                <div id="combat-log" class="gothic-scroll bg-black/65 border border-white/10 rounded-xl p-3 h-28 sm:h-32 overflow-y-auto text-sm space-y-1 mb-4"></div>
+
+                <!-- Actions -->
+                <div id="combat-actions" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+                    <button id="btn-act-attack" class="btn-gothic btn-crimson rounded-xl py-3 px-2 text-sm">
+                        ⚔️ Attaquer
+                    </button>
+                    <button id="btn-act-defend" class="btn-gothic rounded-xl py-3 px-2 text-sm">
+                        🛡️ Défendre
+                    </button>
+                    <button id="btn-act-pray" class="btn-gothic btn-spectral rounded-xl py-3 px-2 text-sm">
+                        🙏 Prière
+                    </button>
+                    <button id="btn-act-divine" class="btn-gothic btn-gold rounded-xl py-3 px-2 text-sm" disabled>
+                        ✨ Souffle (3⚡)
+                    </button>
+                </div>
+
+                <!-- Raccourcis objets en combat -->
+                <div id="combat-items-bar" class="flex items-center justify-center gap-2 flex-wrap pt-2 border-t border-white/10"></div>
+
+                <!-- Fin de combat -->
+                <div id="combat-end-buttons" class="hidden flex items-center justify-center gap-3 flex-wrap mt-4 pt-4 border-t border-amber-500/25">
+                    <button id="btn-continue-zone" class="btn-gothic btn-crimson rounded-xl px-5 py-3 text-sm sm:text-base">
+                        ⚔️ Continuer dans la zone
+                    </button>
+                    <button id="btn-back-map-end" class="btn-gothic rounded-xl px-5 py-3 text-sm sm:text-base">
+                        🗺️ Retour à la carte
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 3. ÉCRAN : VILLAGE (HAVRE DES CENDRES)                -->
+        <!-- ===================================================== -->
+        <section id="screen-village" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="text-center mb-6">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-300">Havre des Cendres</h2>
+                    <p class="text-[#a89f8a] italic mt-1">Un refuge fragile au milieu des ténèbres.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <button id="btn-open-marchand" class="btn-gothic rounded-2xl p-5 flex flex-col items-center text-center gap-2">
+                        <span class="text-3xl">🛒</span>
+                        <span class="font-display text-lg text-amber-200">Marchand ambulant</span>
+                        <span class="text-xs text-[#a89f8a] font-normal font-serif">Potions, élixirs, équipement et coffre mystère.</span>
+                    </button>
+                    <button id="btn-open-taverne" class="btn-gothic rounded-2xl p-5 flex flex-col items-center text-center gap-2">
+                        <span class="text-3xl">🍺</span>
+                        <span class="font-display text-lg text-amber-200">Taverne du Corbeau</span>
+                        <span class="text-xs text-[#a89f8a] font-normal font-serif">Reposez-vous près du feu pour restaurer vos PV.</span>
+                    </button>
+                    <button id="btn-open-barde" class="btn-gothic rounded-2xl p-5 flex flex-col items-center text-center gap-2">
+                        <span class="text-3xl">📜</span>
+                        <span class="font-display text-lg text-amber-200">Barde & Quêtes</span>
+                        <span class="text-xs text-[#a89f8a] font-normal font-serif">Consultez vos exploits et réclamez vos récompenses.</span>
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <button class="btn-gothic rounded-xl px-6 py-2.5 text-sm" data-goto="carte">
+                        🗺️ Retour à la carte
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3A. MARCHAND -->
+        <section id="screen-marchand" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-amber-300">🛒 Marchand ambulant</h2>
+                        <p class="text-sm text-[#a89f8a]">« Tout a un prix dans ce royaume déchu... »</p>
+                    </div>
+                    <button class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" data-goto="village">
+                        ← Village
+                    </button>
+                </div>
+
+                <div id="shop-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+            </div>
+        </section>
+
+        <!-- 3B. TAVERNE -->
+        <section id="screen-taverne" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6 text-center">
+                <h2 class="font-display text-2xl font-bold text-amber-300 mb-2">🍺 Taverne du Corbeau</h2>
+                <p class="text-[#a89f8a] italic max-w-md mx-auto mb-6">
+                    Le feu crépite doucement. Pour quelques pièces d'or, une couche chaude vous rendra toutes vos forces.
+                </p>
+                <div class="bg-black/45 border border-amber-500/25 rounded-xl p-5 max-w-sm mx-auto mb-6">
+                    <p class="text-sm text-[#a89f8a] mb-1">Vos PV actuels</p>
+                    <p id="taverne-hp-text" class="font-display text-2xl font-bold text-red-400 mb-4">30 / 30</p>
+                    <button id="btn-rest-tavern" class="btn-gothic btn-gold w-full rounded-xl py-3 text-sm sm:text-base">
+                        🛏️ Se reposer — 5 Or
+                    </button>
+                </div>
+                <button class="btn-gothic rounded-xl px-6 py-2.5 text-sm" data-goto="village">
+                    ← Retour au village
+                </button>
+            </div>
+        </section>
+
+        <!-- 3C. BARDE / QUÊTES -->
+        <section id="screen-barde" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-amber-300">📜 Journal des Quêtes</h2>
+                        <p class="text-sm text-[#a89f8a]">Les chants du Barde honorent les braves.</p>
+                    </div>
+                    <button class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" data-goto="village">
+                        ← Village
+                    </button>
+                </div>
+                <div id="quests-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 4. ÉCRAN : INVENTAIRE                                 -->
+        <!-- ===================================================== -->
+        <section id="screen-inventaire" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <h2 class="font-display text-2xl font-bold text-amber-300">🎒 Besace du Chevalier</h2>
+                    <button class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" data-goto="carte">
+                        🗺️ Carte
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Caractéristiques -->
+                    <div class="bg-black/45 border border-amber-500/20 rounded-xl p-4">
+                        <h3 class="font-display text-lg font-bold text-amber-200 mb-3">Caractéristiques</h3>
+                        <ul id="inv-stats-list" class="space-y-2 text-sm sm:text-base"></ul>
+                    </div>
+
+                    <!-- Objets -->
+                    <div class="bg-black/45 border border-amber-500/20 rounded-xl p-4">
+                        <h3 class="font-display text-lg font-bold text-amber-200 mb-3">Objets & Clefs</h3>
+                        <ul id="inv-items-list" class="space-y-2 text-sm sm:text-base"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+    // =========================================================================
+    // 1. SYSTÈME AUDIO PROCÉDURAL (Web Audio API - aucun fichier externe)
+    // =========================================================================
+    const AudioFX = {
+        ctx: null,
+        muted: false,
+        init() {
+            if (!this.ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+        },
+        toggleMute() {
+            this.muted = !this.muted;
+            document.getElementById('btn-mute-global').textContent = this.muted ? '🔇' : '🔊';
+            showToast(this.muted ? '🔇 Son désactivé' : '🔊 Son activé');
+        },
+        playTone(freq, endFreq, duration, type = 'sine', volume = 0.14, delay = 0) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        },
+        sword() {
+            this.playTone(420, 110, 0.16, 'sawtooth', 0.12);
+            this.playTone(900, 260, 0.1, 'triangle', 0.08, 0.02);
+        },
+        crit() {
+            this.playTone(580, 120, 0.22, 'sawtooth', 0.18);
+            this.playTone(880, 440, 0.2, 'square', 0.09, 0.03);
+        },
+        hit() {
+            this.playTone(150, 55, 0.2, 'sawtooth', 0.16);
+        },
+        shield() {
+            this.playTone(260, 180, 0.18, 'triangle', 0.14);
+        },
+        pray() {
+            this.playTone(523, 659, 0.35, 'sine', 0.1);
+            this.playTone(659, 784, 0.4, 'sine', 0.1, 0.12);
+        },
+        divine() {
+            this.playTone(220, 880, 0.45, 'sawtooth', 0.14);
+            this.playTone(440, 1320, 0.5, 'sine', 0.14, 0.05);
+            this.playTone(110, 55, 0.55, 'triangle', 0.18, 0.1);
+        },
+        coin() {
+            this.playTone(987, 1318, 0.14, 'sine', 0.1);
+            this.playTone(1318, 1568, 0.2, 'sine', 0.1, 0.08);
+        },
+        potion() {
+            this.playTone(360, 620, 0.25, 'sine', 0.11);
+        },
+        chest() {
+            this.playTone(392, 523, 0.18, 'triangle', 0.12);
+            this.playTone(523, 659, 0.18, 'triangle', 0.12, 0.12);
+            this.playTone(659, 784, 0.32, 'sine', 0.14, 0.24);
+        },
+        victory() {
+            this.playTone(392, 392, 0.15, 'triangle', 0.12, 0);
+            this.playTone(523, 523, 0.15, 'triangle', 0.12, 0.12);
+            this.playTone(659, 659, 0.18, 'triangle', 0.12, 0.24);
+            this.playTone(784, 784, 0.42, 'triangle', 0.15, 0.38);
+        },
+        defeat() {
+            this.playTone(196, 146, 0.35, 'sawtooth', 0.13, 0);
+            this.playTone(146, 98, 0.65, 'sawtooth', 0.13, 0.32);
+        }
+    };
+
+    // =========================================================================
+    // 2. ILLUSTRATIONS SVG INLINE (aucune image externe)
+    // =========================================================================
+    const SPRITES = {
+        knight: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-2">
+                <defs>
+                    <linearGradient id="armorG" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#d7d2c8"/>
+                        <stop offset="50%" stop-color="#6e6b68"/>
+                        <stop offset="100%" stop-color="#2b292c"/>
+                    </linearGradient>
+                </defs>
+                <!-- Cape -->
+                <path d="M36 48 Q22 86 28 112 L92 112 Q98 86 84 48 Z" fill="#5e1718"/>
+                <!-- Épée -->
+                <path d="M92 20 L98 20 L96 76 L92 76 Z" fill="#dfe4ea"/>
+                <rect x="85" y="74" width="20" height="5" rx="2" fill="#d4af37"/>
+                <rect x="93" y="79" width="4" height="12" fill="#4a351d"/>
+                <!-- Torse -->
+                <path d="M40 50 L80 50 L74 96 L46 96 Z" fill="url(#armorG)" stroke="#d4af37" stroke-width="1.5"/>
+                <!-- Croix dorée -->
+                <path d="M60 56 L60 88 M48 68 L72 68" stroke="#d4af37" stroke-width="2.5"/>
+                <!-- Épaulières -->
+                <ellipse cx="38" cy="54" rx="11" ry="8" fill="url(#armorG)" stroke="#d4af37" stroke-width="1.2"/>
+                <ellipse cx="82" cy="54" rx="11" ry="8" fill="url(#armorG)" stroke="#d4af37" stroke-width="1.2"/>
+                <!-- Heaume -->
+                <path d="M44 26 Q60 12 76 26 L74 48 Q60 54 46 48 Z" fill="url(#armorG)" stroke="#d4af37" stroke-width="1.5"/>
+                <rect x="49" y="34" width="22" height="4" rx="1" fill="#09090c"/>
+                <line x1="60" y1="24" x2="60" y2="48" stroke="#d4af37" stroke-width="1.4"/>
+                <!-- Yeux spectraux -->
+                <circle cx="55" cy="36" r="1.6" fill="#73c2f5"/>
+                <circle cx="65" cy="36" r="1.6" fill="#73c2f5"/>
+            </svg>`,
+        sylphide: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-2">
+                <path d="M60 22 Q20 15 16 55 Q34 52 50 45 Z" fill="#2b2140" opacity="0.85"/>
+                <path d="M60 22 Q100 15 104 55 Q86 52 70 45 Z" fill="#2b2140" opacity="0.85"/>
+                <ellipse cx="60" cy="42" rx="14" ry="16" fill="#514669"/>
+                <path d="M44 58 Q60 48 76 58 L82 104 Q60 94 38 104 Z" fill="#1e172c" stroke="#8a74b5" stroke-width="1.5"/>
+                <circle cx="54" cy="40" r="2.5" fill="#d9a7ff"/>
+                <circle cx="66" cy="40" r="2.5" fill="#d9a7ff"/>
+            </svg>`,
+        peste: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-2">
+                <path d="M22 92 Q18 46 52 38 Q78 24 94 52 Q104 78 90 98 Q58 110 22 92 Z" fill="#2e4a2b" stroke="#689f38" stroke-width="2"/>
+                <circle cx="46" cy="60" r="6" fill="#c6ff00"/>
+                <circle cx="72" cy="58" r="5" fill="#c6ff00"/>
+                <circle cx="46" cy="60" r="2" fill="#121c10"/>
+                <circle cx="72" cy="58" r="2" fill="#121c10"/>
+                <path d="M42 78 Q60 88 78 76" fill="none" stroke="#aeea00" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="34" cy="48" r="4" fill="#7cb342"/>
+                <circle cx="84" cy="70" r="5" fill="#7cb342"/>
+            </svg>`,
+        chasseur: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-2">
+                <path d="M40 24 L80 24 L88 104 L32 104 Z" fill="#25211e" stroke="#6d5d4e" stroke-width="1.5"/>
+                <path d="M36 42 Q60 12 84 42 L78 58 L42 58 Z" fill="#171412"/>
+                <circle cx="53" cy="46" r="2.5" fill="#ff5252"/>
+                <circle cx="67" cy="46" r="2.5" fill="#ff5252"/>
+                <path d="M20 96 L100 32" stroke="#8d6e63" stroke-width="3"/>
+                <path d="M96 26 L106 34 L94 38 Z" fill="#cfd8dc"/>
+            </svg>`,
+        racine: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-2">
+                <path d="M35 106 Q38 68 28 42 Q48 48 56 20 Q68 48 88 38 Q80 68 86 106 Z" fill="#3e2c1e" stroke="#6d4c33" stroke-width="2"/>
+                <path d="M48 64 L56 68 M72 64 L64 68" stroke="#ffca28" stroke-width="3" stroke-linecap="round"/>
+                <path d="M46 82 Q60 76 74 82" fill="none" stroke="#1f150e" stroke-width="4"/>
+            </svg>`,
+        troll: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-1">
+                <path d="M22 106 L26 52 Q60 16 94 52 L98 106 Z" fill="#354032" stroke="#9e2a2b" stroke-width="2.5"/>
+                <path d="M42 48 Q60 36 78 48 L74 72 L46 72 Z" fill="#465442"/>
+                <circle cx="50" cy="54" r="3.5" fill="#ff5252"/>
+                <circle cx="70" cy="54" r="3.5" fill="#ff5252"/>
+                <path d="M46 68 L52 60 L58 68 L62 60 L68 68 L74 62" fill="none" stroke="#e5dec9" stroke-width="2.5"/>
+                <path d="M18 38 L28 96" stroke="#5d4037" stroke-width="7" stroke-linecap="round"/>
+                <path d="M10 38 L30 34" stroke="#90a4ae" stroke-width="4"/>
+            </svg>`,
+        goule: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-2">
+                <path d="M36 106 Q38 60 60 54 Q82 60 84 106 Z" fill="#3a3f42"/>
+                <circle cx="60" cy="40" r="18" fill="#5e6569" stroke="#2f3336" stroke-width="2"/>
+                <circle cx="53" cy="38" r="3" fill="#ffab91"/>
+                <circle cx="67" cy="38" r="3" fill="#ffab91"/>
+                <path d="M50 48 Q60 54 70 48" fill="none" stroke="#1c1f21" stroke-width="3"/>
+            </svg>`,
+        squelette: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-2">
+                <path d="M44 104 L48 64 L72 64 L76 104 Z" fill="#2c2c34" stroke="#d4af37" stroke-width="1"/>
+                <circle cx="60" cy="38" r="18" fill="#e5dec9"/>
+                <rect x="52" y="48" width="16" height="10" rx="3" fill="#e5dec9"/>
+                <circle cx="53" cy="37" r="4" fill="#0a0a0d"/>
+                <circle cx="67" cy="37" r="4" fill="#0a0a0d"/>
+                <circle cx="53" cy="37" r="1.5" fill="#73c2f5"/>
+                <circle cx="67" cy="37" r="1.5" fill="#73c2f5"/>
+                <path d="M92 22 L92 86" stroke="#b0bec5" stroke-width="4"/>
+            </svg>`,
+        ombre: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-2">
+                <path d="M60 14 Q28 32 24 88 Q42 82 50 104 Q60 88 70 104 Q78 82 96 88 Q92 32 60 14 Z" fill="#14111d" stroke="#7e57c2" stroke-width="2"/>
+                <ellipse cx="51" cy="48" rx="4" ry="2.5" fill="#b388ff"/>
+                <ellipse cx="69" cy="48" rx="4" ry="2.5" fill="#b388ff"/>
+            </svg>`,
+        seigneur: `
+            <svg viewBox="0 0 120 120" class="w-full h-full p-1">
+                <path d="M26 108 L34 46 L60 14 L86 46 L94 108 Z" fill="#1c1114" stroke="#d4af37" stroke-width="2"/>
+                <path d="M40 28 L48 12 L60 24 L72 12 L80 28" fill="none" stroke="#d4af37" stroke-width="3"/>
+                <circle cx="60" cy="48" r="16" fill="#0c080a" stroke="#ff5252" stroke-width="1.5"/>
+                <ellipse cx="53" cy="48" rx="4" ry="2" fill="#ff7043"/>
+                <ellipse cx="67" cy="48" rx="4" ry="2" fill="#ff7043"/>
+                <path d="M18 96 L102 24" stroke="#ff5722" stroke-width="3.5"/>
+            </svg>`
+    };
+
+    // =========================================================================
+    // 3. DONNÉES & ÉTAT DU JEU
+    // =========================================================================
+    const SAVE_KEY = 'projectKnightReforgedSave_v1';
+
+    function defaultState() {
+        return {
+            joueur: {
+                nom: 'Chevalier',
+                niveau: 1,
+                pvMax: 30,
+                pv: 30,
+                attaqueBase: 6,
+                defenseBase: 2,
+                bonusArme: 0,
+                bonusArmure: 0,
+                enDefense: false,
+                xp: 0,
+                xpSuivant: 20,
+                energie: 0,
+                energieMax: 3,
+                or: 15,
+                clefs: 1
+            },
+            inventaire: [
+                { id: 'potion', nom: 'Potion de soin', quantite: 2, effet: 'soin', valeur: 18, desc: 'Rend +18 PV' },
+                { id: 'elixir', nom: "Élixir d'Énergie", quantite: 1, effet: 'energie', valeur: 3, desc: 'Remplit l\'Énergie (3⚡)' }
+            ],
+            progression: {
+                victoiresForet: 0,
+                combatsAvantBossForet: 5,
+                bossForetVaincu: false,
+                donjonDebloque: false,
+                victoiresDonjon: 0,
+                combatsAvantBossDonjon: 4,
+                bossDonjonVaincu: false
+            },
+            quetes: [
+                { id: 'q_foret3', titre: 'Chasseur de monstres I', desc: 'Remportez 3 combats en Forêt Maudite.', type: 'victoires_foret', objectif: 3, progres: 0, or: 25, xp: 20, clefs: 1, terminee: false, reclamee: false },
+                { id: 'q_boss_foret', titre: 'Le Fléau de la Forêt', desc: 'Vainquez le Troll Affamé.', type: 'boss_foret', objectif: 1, progres: 0, or: 60, xp: 45, clefs: 1, terminee: false, reclamee: false },
+                { id: 'q_or', titre: 'Petit Trésor', desc: 'Accumulez 100 pièces d\'or.', type: 'or_total', objectif: 100, progres: 0, or: 0, xp: 35, clefs: 1, terminee: false, reclamee: false },
+                { id: 'q_boss_donjon', titre: 'Gardien du Donjon', desc: 'Terrassez le Seigneur des Cendres.', type: 'boss_donjon', objectif: 1, progres: 0, or: 120, xp: 90, clefs: 2, terminee: false, reclamee: false }
+            ],
+            zoneActuelle: 'foret'
+        };
+    }
+
+    let state = defaultState();
+    let ennemiActuel = null;
+    let tourEnCours = false;
+
+    const ENNEMIS_FORET = [
+        { nom: 'Sylphide Noire', sprite: 'sylphide', pvMax: 18, attaque: 5, defense: 1, xp: 8, or: [4, 9], desc: 'Une fée corrompue par la nuit.' },
+        { nom: 'Peste Baveuse', sprite: 'peste', pvMax: 16, attaque: 4, defense: 1, xp: 7, or: [4, 8], desc: 'Masse toxique suintant la bile.' },
+        { nom: 'Chasseur Banni', sprite: 'chasseur', pvMax: 24, attaque: 6, defense: 2, xp: 11, or: [6, 12], desc: 'Rôdeur maudit aux yeux ardents.' },
+        { nom: 'Racine Vivante', sprite: 'racine', pvMax: 30, attaque: 7, defense: 3, xp: 14, or: [7, 14], desc: 'Bois ancien avide de sang.' }
+    ];
+    const BOSS_FORET = {
+        nom: 'Troll Affamé', sprite: 'troll', pvMax: 48, attaque: 10, defense: 4, xp: 35, or: [25, 38], estBoss: true, desc: 'Le fléau colossal de la Forêt Maudite.'
+    };
+    const ENNEMIS_DONJON = [
+        { nom: 'Goule Instruite', sprite: 'goule', pvMax: 34, attaque: 10, defense: 3, xp: 18, or: [10, 18], desc: 'Nécrophage obsédé par les grimoires.' },
+        { nom: 'Squelette Gardien', sprite: 'squelette', pvMax: 40, attaque: 12, defense: 5, xp: 22, or: [12, 22], desc: 'Sentinelle d\'os au serment éternel.' },
+        { nom: 'Ombre Maudite', sprite: 'ombre', pvMax: 52, attaque: 15, defense: 6, xp: 28, or: [15, 25], desc: 'Spectre né des regrets du royaume.' }
+    ];
+    const BOSS_DONJON = {
+        nom: 'Seigneur des Cendres', sprite: 'seigneur', pvMax: 85, attaque: 17, defense: 7, xp: 80, or: [50, 75], estBoss: true, desc: 'Souverain déchu du Donjon Oublié.'
+    };
+
+    function getAtk() { return state.joueur.attaqueBase + state.joueur.bonusArme; }
+    function getDef() { return state.joueur.defenseBase + state.joueur.bonusArmure; }
+
+    // =========================================================================
+    // 4. UTILITAIRES UI (Toast, Modale, Floating Numbers, Sauvegarde)
+    // =========================================================================
+    function showToast(text) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast gothic-panel rounded-xl px-4 py-2 text-sm text-amber-200 border border-amber-500/40';
+        el.textContent = text;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 2900);
+    }
+
+    function showModal(title, message, buttons = [{ label: 'Fermer', style: 'btn-gothic', onClick: null }]) {
+        const overlay = document.getElementById('modal-overlay');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-message').textContent = message;
+        const wrap = document.getElementById('modal-buttons');
+        wrap.innerHTML = '';
+        buttons.forEach(b => {
+            const btn = document.createElement('button');
+            btn.className = `${b.style || 'btn-gothic'} rounded-xl px-5 py-2.5 text-sm`;
+            btn.textContent = b.label;
+            btn.addEventListener('click', () => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                if (b.onClick) b.onClick();
+            });
+            wrap.appendChild(btn);
+        });
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    }
+
+    function spawnFloatingText(containerEl, text, colorClass = 'text-red-400') {
+        const el = document.createElement('div');
+        el.className = `floating-number text-xl sm:text-2xl ${colorClass}`;
+        el.style.left = '50%';
+        el.style.top = '35%';
+        el.textContent = text;
+        containerEl.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+    }
+
+    function flashElement(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), 600);
+    }
+
+    function sauvegarder(silent = false) {
+        verifierQuetesOr();
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+            if (!silent) showToast('💾 Partie sauvegardée');
+        } catch (e) {}
+    }
+
+    function charger() {
+        try {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) return false;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.joueur) {
+                state = parsed;
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    function reinitialiserPartie() {
+        showModal(
+            'Nouvelle Partie ?',
+            'Êtes-vous sûr de vouloir recommencer à zéro ? Toute progression sera perdue.',
+            [
+                { label: 'Annuler', style: 'btn-gothic' },
+                {
+                    label: 'Recommencer',
+                    style: 'btn-gothic btn-crimson',
+                    onClick: () => {
+                        state = defaultState();
+                        localStorage.removeItem(SAVE_KEY);
+                        showScreen('carte');
+                        updateHUD();
+                        showToast('🆕 Nouvelle aventure commencée !');
+                    }
+                }
+            ]
+        );
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & AFFICHAGE GLOBAL
+    // =========================================================================
+    function showScreen(name) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(`screen-${name}`);
+        if (target) target.classList.add('active');
+        updateHUD();
+        if (name === 'marchand') renderShop();
+        if (name === 'taverne') document.getElementById('taverne-hp-text').textContent = `${state.joueur.pv} / ${state.joueur.pvMax}`;
+        if (name === 'barde') renderQuests();
+        if (name === 'inventaire') renderInventory();
+    }
+
+    function updateHUD() {
+        const j = state.joueur;
+        document.getElementById('hud-niveau').textContent = `Nv. ${j.niveau}`;
+        document.getElementById('hud-pv').textContent = `${j.pv} / ${j.pvMax}`;
+        document.getElementById('hud-xp').textContent = `${j.xp} / ${j.xpSuivant}`;
+        document.getElementById('hud-or').textContent = `${j.or}`;
+        document.getElementById('hud-clefs').textContent = `${j.clefs} 🔑`;
+
+        // Progression boss forêt
+        const p = state.progression;
+        const bossProgEl = document.getElementById('map-boss-progress');
+        if (p.donjonDebloque) {
+            bossProgEl.textContent = `Donjon : ${p.victoiresDonjon} / ${p.combatsAvantBossDonjon} avant le Boss`;
+        } else {
+            bossProgEl.textContent = `Forêt : ${p.victoiresForet} / ${p.combatsAvantBossForet} avant le Boss`;
+        }
+
+        // Verrou Donjon
+        const donjonNode = document.getElementById('node-donjon');
+        const donjonLock = document.getElementById('donjon-lock-badge');
+        const donjonLabel = document.getElementById('donjon-label');
+        const donjonRing = document.getElementById('node-donjon-ring');
+        if (p.donjonDebloque) {
+            donjonNode.classList.remove('locked');
+            donjonLock.classList.add('hidden');
+            donjonRing.classList.add('map-node-ring');
+            donjonLabel.textContent = 'Donjon Oublié';
+        } else {
+            donjonNode.classList.add('locked');
+            donjonLock.classList.remove('hidden');
+            donjonRing.classList.remove('map-node-ring');
+            donjonLabel.textContent = 'Donjon Oublié 🔒';
+        }
+    }
+
+    // =========================================================================
+    // 6. QUÊTES
+    // =========================================================================
+    function majQuetes(type, amount = 1) {
+        state.quetes.forEach(q => {
+            if (q.type === type && !q.terminee) {
+                q.progres = Math.min(q.objectif, q.progres + amount);
+                if (q.progres >= q.objectif) {
+                    q.terminee = true;
+                    showToast(`📜 Quête terminée : ${q.titre}`);
+                    ecrireLog(`📜 <span class="text-amber-300">Quête terminée :</span> ${q.titre} ! Allez voir le Barde au village.`);
+                }
+            }
+        });
+    }
+
+    function verifierQuetesOr() {
+        state.quetes.forEach(q => {
+            if (q.type === 'or_total' && !q.terminee) {
+                q.progres = Math.min(q.objectif, state.joueur.or);
+                if (q.progres >= q.objectif) {
+                    q.terminee = true;
+                    showToast(`📜 Quête terminée : ${q.titre}`);
+                }
+            }
+        });
+    }
+
+    function renderQuests() {
+        verifierQuetesOr();
+        const wrap = document.getElementById('quests-list');
+        wrap.innerHTML = '';
+        state.quetes.forEach((q, i) => {
+            const pct = Math.min(100, Math.round((q.progres / q.objectif) * 100));
+            const div = document.createElement('div');
+            div.className = 'bg-black/45 border border-amber-500/20 rounded-xl p-4';
+            let actionHtml = `<span class="text-xs text-[#a89f8a]">${q.progres} / ${q.objectif}</span>`;
+            if (q.reclamee) {
+                actionHtml = `<span class="text-xs font-bold text-emerald-400">✅ Réclamée</span>`;
+            } else if (q.terminee) {
+                actionHtml = `<button class="btn-gothic btn-gold rounded-lg px-3 py-1.5 text-xs" onclick="reclamerQuete(${i})">🎁 Réclamer</button>`;
+            }
+            div.innerHTML = `
+                <div class="flex items-start justify-between gap-2 mb-1">
+                    <h4 class="font-display font-bold text-amber-200">${q.titre}</h4>
+                    ${actionHtml}
+                </div>
+                <p class="text-sm text-[#a89f8a] mb-2">${q.desc}</p>
+                <div class="stat-bar-track h-2 mb-2">
+                    <div class="bar-fill bar-xp" style="width:${pct}%"></div>
+                </div>
+                <p class="text-xs text-amber-300/90">Récompense : ${q.or} Or • ${q.xp} XP • ${q.clefs} Clef(s)</p>
+            `;
+            wrap.appendChild(div);
+        });
+    }
+
+    window.reclamerQuete = function(index) {
+        const q = state.quetes[index];
+        if (!q || !q.terminee || q.reclamee) return;
+        q.reclamee = true;
+        state.joueur.or += q.or;
+        state.joueur.clefs += q.clefs;
+        gagnerXP(q.xp);
+        AudioFX.chest();
+        showToast(`🎁 Récompense reçue : ${q.titre}`);
+        renderQuests();
+        updateHUD();
+        sauvegarder(true);
+    };
+
+    // =========================================================================
+    // 7. MARCHAND & INVENTAIRE
+    // =========================================================================
+    function addItem(id, nom, effet, valeur, desc, qty = 1) {
+        const existing = state.inventaire.find(i => i.id === id);
+        if (existing) existing.quantite += qty;
+        else state.inventaire.push({ id, nom, quantite: qty, effet, valeur, desc });
+    }
+
+    function renderShop() {
+        const list = document.getElementById('shop-list');
+        const swordCost = 25 + state.joueur.bonusArme * 10;
+        const armorCost = 25 + state.joueur.bonusArmure * 12;
+
+        const items = [
+            {
+                icon: '🧪', title: 'Potion de soin', desc: 'Restaure +18 PV en combat ou dans le sac.',
+                price: '15 Or', action: () => acheterItem('potion', 15)
+            },
+            {
+                icon: '⚡', title: "Élixir d'Énergie", desc: 'Remplit instantanément vos 3 charges d\'Énergie.',
+                price: '20 Or', action: () => acheterItem('elixir', 20)
+            },
+            {
+                icon: '⚔️', title: `Affûter l'épée (+2 ATQ)`, desc: `Bonus actuel : +${state.joueur.bonusArme} ATQ.`,
+                price: `${swordCost} Or`, action: () => acheterEquipement('arme', swordCost)
+            },
+            {
+                icon: '🛡️', title: `Renforcer l'armure (+1 DÉF)`, desc: `Bonus actuel : +${state.joueur.bonusArmure} DÉF.`,
+                price: `${armorCost} Or`, action: () => acheterEquipement('armure', armorCost)
+            },
+            {
+                icon: '📦', title: 'Coffre mystère', desc: 'Renferme de l\'or, des potions ou un bonus rare.',
+                price: '1 Clef 🔑', action: () => ouvrirCoffre()
+            }
+        ];
+
+        list.innerHTML = '';
+        items.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'bg-black/45 border border-amber-500/20 rounded-xl p-4 flex flex-col justify-between gap-3';
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xl">${item.icon}</span>
+                        <h4 class="font-display font-bold text-amber-200">${item.title}</h4>
+                    </div>
+                    <p class="text-xs text-[#a89f8a]">${item.desc}</p>
+                </div>
+                <button class="btn-gothic btn-gold rounded-lg py-2 px-3 text-xs w-full">${item.price}</button>
+            `;
+            card.querySelector('button').addEventListener('click', item.action);
+            list.appendChild(card);
+        });
+    }
+
+    function acheterItem(id, prix) {
+        if (state.joueur.or < prix) {
+            showToast("❌ Pas assez d'or !");
+            return;
+        }
+        state.joueur.or -= prix;
+        if (id === 'potion') addItem('potion', 'Potion de soin', 'soin', 18, 'Rend +18 PV', 1);
+        if (id === 'elixir') addItem('elixir', "Élixir d'Énergie", 'energie', 3, 'Remplit l\'Énergie (3⚡)', 1);
+        AudioFX.coin();
+        showToast('✅ Achat effectué !');
+        updateHUD();
+        renderShop();
+        sauvegarder(true);
+    }
+
+    function acheterEquipement(type, prix) {
+        if (state.joueur.or < prix) {
+            showToast("❌ Pas assez d'or !");
+            return;
+        }
+        state.joueur.or -= prix;
+        if (type === 'arme') {
+            state.joueur.bonusArme += 2;
+            showToast('⚔️ Votre épée gagne +2 ATQ !');
+        } else {
+            state.joueur.bonusArmure += 1;
+            showToast('🛡️ Votre armure gagne +1 DÉF !');
+        }
+        AudioFX.coin();
+        updateHUD();
+        renderShop();
+        sauvegarder(true);
+    }
+
+    function ouvrirCoffre() {
+        if (state.joueur.clefs < 1) {
+            showToast('❌ Il vous faut 1 Clef de Fer !');
+            return;
+        }
+        state.joueur.clefs -= 1;
+        AudioFX.chest();
+        const roll = Math.random();
+        let msg = '';
+        if (roll < 0.35) {
+            const or = 25 + Math.floor(Math.random() * 25);
+            state.joueur.or += or;
+            msg = `Le coffre s'ouvre dans un éclat doré : vous trouvez ${or} pièces d'or !`;
+        } else if (roll < 0.7) {
+            addItem('potion', 'Potion de soin', 'soin', 18, 'Rend +18 PV', 2);
+            msg = 'Vous découvrez 2 Potions de soin impeccables !';
+        } else {
+            state.joueur.pvMax += 5;
+            state.joueur.pv += 5;
+            msg = 'Relique ancienne ! Vos PV Max augmentent définitivement de +5.';
+        }
+        showModal('📦 Coffre mystère', msg);
+        updateHUD();
+        renderShop();
+        sauvegarder(true);
+    }
+
+    function renderInventory() {
+        const j = state.joueur;
+        document.getElementById('inv-stats-list').innerHTML = `
+            <li class="flex justify-between border-b border-white/10 pb-1"><span>Niveau</span><span class="font-bold text-amber-300">${j.niveau}</span></li>
+            <li class="flex justify-between border-b border-white/10 pb-1"><span>PV</span><span class="font-bold text-red-400">${j.pv} / ${j.pvMax}</span></li>
+            <li class="flex justify-between border-b border-white/10 pb-1"><span>Attaque</span><span class="font-bold text-amber-200">${getAtk()} <span class="text-xs text-[#a89f8a]">(+${j.bonusArme} arme)</span></span></li>
+            <li class="flex justify-between border-b border-white/10 pb-1"><span>Défense</span><span class="font-bold text-sky-300">${getDef()} <span class="text-xs text-[#a89f8a]">(+${j.bonusArmure} armure)</span></span></li>
+            <li class="flex justify-between border-b border-white/10 pb-1"><span>Or</span><span class="font-bold text-amber-400">${j.or}</span></li>
+            <li class="flex justify-between"><span>Clefs de Fer</span><span class="font-bold text-sky-300">${j.clefs} 🔑</span></li>
+        `;
+
+        const ul = document.getElementById('inv-items-list');
+        ul.innerHTML = '';
+        if (state.inventaire.length === 0) {
+            ul.innerHTML = '<li class="text-[#a89f8a] italic">Votre besace est vide.</li>';
+            return;
+        }
+        state.inventaire.forEach((item, idx) => {
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-2';
+            li.innerHTML = `
+                <div>
+                    <p class="font-bold text-amber-100">${item.nom} <span class="text-amber-400">x${item.quantite}</span></p>
+                    <p class="text-xs text-[#a89f8a]">${item.desc}</p>
+                </div>
+                ${item.effet === 'soin' ? `<button class="btn-gothic rounded-lg px-3 py-1 text-xs" onclick="utiliserObjetHorsCombat(${idx})">Boire</button>` : ''}
+            `;
+            ul.appendChild(li);
+        });
+    }
+
+    window.utiliserObjetHorsCombat = function(index) {
+        const item = state.inventaire[index];
+        if (!item) return;
+        if (item.effet === 'soin') {
+            if (state.joueur.pv >= state.joueur.pvMax) {
+                showToast('Vos PV sont déjà au maximum.');
+                return;
+            }
+            state.joueur.pv = Math.min(state.joueur.pvMax, state.joueur.pv + item.valeur);
+            item.quantite--;
+            if (item.quantite <= 0) state.inventaire.splice(index, 1);
+            AudioFX.potion();
+            showToast(`🧪 +${item.valeur} PV restaurés !`);
+            updateHUD();
+            renderInventory();
+            sauvegarder(true);
+        }
+    };
+
+    // =========================================================================
+    // 8. XP & NIVEAUX
+    // =========================================================================
+    function gagnerXP(montant) {
+        state.joueur.xp += montant;
+        ecrireLog(`✨ Vous gagnez <strong class="text-amber-300">${montant} XP</strong>.`);
+        while (state.joueur.xp >= state.joueur.xpSuivant) {
+            state.joueur.xp -= state.joueur.xpSuivant;
+            state.joueur.niveau++;
+            state.joueur.pvMax += 7;
+            state.joueur.attaqueBase += 2;
+            state.joueur.defenseBase += 1;
+            state.joueur.pv = state.joueur.pvMax;
+            state.joueur.xpSuivant = Math.floor(state.joueur.xpSuivant * 1.4);
+            ecrireLog(`🌟 <strong class="text-amber-300">Niveau supérieur !</strong> Vous atteignez le niveau ${state.joueur.niveau}.`);
+            showToast(`🌟 Niveau ${state.joueur.niveau} !`);
+        }
+    }
+
+    // =========================================================================
+    // 9. SYSTÈME DE COMBAT
+    // =========================================================================
+    function ecrireLog(html) {
+        const log = document.getElementById('combat-log');
+        const p = document.createElement('p');
+        p.innerHTML = html;
+        log.appendChild(p);
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function creerEnnemi() {
+        const p = state.progression;
+        if (state.zoneActuelle === 'foret' && p.victoiresForet >= p.combatsAvantBossForet) {
+            ennemiActuel = { ...BOSS_FORET, pv: BOSS_FORET.pvMax };
+            return;
+        }
+        if (state.zoneActuelle === 'donjon' && p.victoiresDonjon >= p.combatsAvantBossDonjon) {
+            ennemiActuel = { ...BOSS_DONJON, pv: BOSS_DONJON.pvMax };
+            return;
+        }
+        const pool = state.zoneActuelle === 'donjon' ? ENNEMIS_DONJON : ENNEMIS_FORET;
+        const tpl = pool[Math.floor(Math.random() * pool.length)];
+        ennemiActuel = { ...tpl, pv: tpl.pvMax, estBoss: false };
+    }
+
+    function demarrerCombat(zone) {
+        state.zoneActuelle = zone;
+        if (state.joueur.pv <= 0) state.joueur.pv = state.joueur.pvMax;
+        state.joueur.enDefense = false;
+        creerEnnemi();
+        tourEnCours = false;
+
+        document.getElementById('combat-log').innerHTML = '';
+        document.getElementById('combat-end-buttons').classList.add('hidden');
+        document.getElementById('combat-actions').classList.remove('hidden');
+
+        const badge = document.getElementById('combat-zone-badge');
+        badge.textContent = zone === 'donjon' ? 'Donjon Oublié' : 'Forêt Maudite';
+        badge.className = zone === 'donjon'
+            ? 'font-display text-xs uppercase tracking-widest px-2.5 py-1 rounded bg-red-950/70 border border-red-500/40 text-red-300'
+            : 'font-display text-xs uppercase tracking-widest px-2.5 py-1 rounded bg-emerald-950/70 border border-emerald-500/40 text-emerald-300';
+
+        document.getElementById('player-sprite-wrap').innerHTML = SPRITES.knight;
+        document.getElementById('enemy-sprite-wrap').innerHTML = SPRITES[ennemiActuel.sprite] || SPRITES.goule;
+        document.getElementById('combat-enemy-name').textContent = ennemiActuel.nom;
+        document.getElementById('combat-enemy-desc').textContent = ennemiActuel.desc;
+
+        const cardEnemy = document.getElementById('card-enemy');
+        const bossTag = document.getElementById('combat-boss-tag');
+        if (ennemiActuel.estBoss) {
+            cardEnemy.classList.add('boss-card');
+            bossTag.classList.remove('hidden');
+            ecrireLog(`🔥 Le redoutable <strong class="text-red-400">${ennemiActuel.nom}</strong> se dresse devant vous !`);
+        } else {
+            cardEnemy.classList.remove('boss-card');
+            bossTag.classList.add('hidden');
+            ecrireLog(`⚠️ Un(e) <strong class="text-red-300">${ennemiActuel.nom}</strong> surgit des ténèbres...`);
+        }
+
+        showScreen('combat');
+        updateCombatUI();
+        setCombatButtonsDisabled(false);
+    }
+
+    function updateCombatUI() {
+        const j = state.joueur;
+        const e = ennemiActuel;
+        updateHUD();
+
+        document.getElementById('player-stats-mini').textContent = `ATQ ${getAtk()} • DÉF ${getDef()}`;
+        document.getElementById('combat-player-hp-text').textContent = `${j.pv} / ${j.pvMax}`;
+        document.getElementById('combat-player-hp-bar').style.width = `${Math.max(0, (j.pv / j.pvMax) * 100)}%`;
+
+        document.getElementById('combat-player-xp-text').textContent = `${j.xp} / ${j.xpSuivant}`;
+        document.getElementById('combat-player-xp-bar').style.width = `${Math.min(100, (j.xp / j.xpSuivant) * 100)}%`;
+
+        document.getElementById('combat-player-energy-text').textContent = `${j.energie} / ${j.energieMax} ⚡`;
+        document.getElementById('combat-player-energy-bar').style.width = `${Math.min(100, (j.energie / j.energieMax) * 100)}%`;
+
+        if (e) {
+            document.getElementById('enemy-stats-mini').textContent = `ATQ ${e.attaque} • DÉF ${e.defense}`;
+            document.getElementById('combat-enemy-hp-text').textContent = `${e.pv} / ${e.pvMax}`;
+            document.getElementById('combat-enemy-hp-bar').style.width = `${Math.max(0, (e.pv / e.pvMax) * 100)}%`;
+        }
+
+        // Raccourcis objets
+        const bar = document.getElementById('combat-items-bar');
+        bar.innerHTML = '';
+        state.inventaire.forEach((item, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-gothic rounded-lg px-3 py-1.5 text-xs';
+            btn.disabled = tourEnCours;
+            btn.textContent = `${item.effet === 'soin' ? '🧪' : '⚡'} ${item.nom} (${item.quantite})`;
+            btn.addEventListener('click', () => utiliserObjetCombat(idx));
+            bar.appendChild(btn);
+        });
+    }
+
+    function setCombatButtonsDisabled(disabled) {
+        tourEnCours = disabled;
+        document.getElementById('btn-act-attack').disabled = disabled;
+        document.getElementById('btn-act-defend').disabled = disabled;
+        document.getElementById('btn-act-pray').disabled = disabled;
+        document.getElementById('btn-act-divine').disabled = disabled || state.joueur.energie < state.joueur.energieMax;
+        document.getElementById('combat-turn-text').textContent = disabled ? 'Tour adverse...' : 'Votre tour';
+        updateCombatUI();
+    }
+
+    function utiliserObjetCombat(idx) {
+        if (tourEnCours || !ennemiActuel) return;
+        const item = state.inventaire[idx];
+        if (!item) return;
+        setCombatButtonsDisabled(true);
+
+        if (item.effet === 'soin') {
+            state.joueur.pv = Math.min(state.joueur.pvMax, state.joueur.pv + item.valeur);
+            AudioFX.potion();
+            flashElement(document.getElementById('player-sprite-wrap'), 'heal-flash');
+            spawnFloatingText(document.getElementById('card-player'), `+${item.valeur} PV`, 'text-emerald-400');
+            ecrireLog(`🧪 Vous buvez une <strong>${item.nom}</strong> et récupérez <span class="text-emerald-400">${item.valeur} PV</span>.`);
+        } else if (item.effet === 'energie') {
+            state.joueur.energie = state.joueur.energieMax;
+            AudioFX.pray();
+            flashElement(document.getElementById('player-sprite-wrap'), 'holy-flash');
+            spawnFloatingText(document.getElementById('card-player'), `+3 ⚡`, 'text-sky-300');
+            ecrireLog(`⚡ Votre Énergie Sacrée est pleinement restaurée !`);
+        }
+
+        item.quantite--;
+        if (item.quantite <= 0) state.inventaire.splice(idx, 1);
+        updateCombatUI();
+        setTimeout(tourEnnemi, 900);
+    }
+
+    function actionJoueur(type) {
+        if (tourEnCours || !ennemiActuel) return;
+        setCombatButtonsDisabled(true);
+
+        const j = state.joueur;
+        const e = ennemiActuel;
+        const arena = document.getElementById('combat-arena');
+        const enemyCard = document.getElementById('card-enemy');
+        const enemySprite = document.getElementById('enemy-sprite-wrap');
+        const playerCard = document.getElementById('card-player');
+        const playerSprite = document.getElementById('player-sprite-wrap');
+
+        if (type === 'attack') {
+            const isCrit = Math.random() < 0.2;
+            let dmg = Math.max(1, getAtk() - e.defense + Math.floor(Math.random() * 3) - 1);
+            if (isCrit) dmg = Math.floor(dmg * 1.6);
+            e.pv = Math.max(0, e.pv - dmg);
+            j.energie = Math.min(j.energieMax, j.energie + 1);
+            if (isCrit) {
+                AudioFX.crit();
+                flashElement(arena, 'shake');
+                spawnFloatingText(enemyCard, `-${dmg} CRITIQUE !`, 'text-amber-300');
+                ecrireLog(`💥 <strong class="text-amber-300">Coup critique !</strong> Vous infligez ${dmg} dégâts à ${e.nom}.`);
+            } else {
+                AudioFX.sword();
+                spawnFloatingText(enemyCard, `-${dmg}`, 'text-red-400');
+                ecrireLog(`⚔️ Vous frappez ${e.nom} et infligez <strong>${dmg} dégâts</strong>.`);
+            }
+            flashElement(enemySprite, 'hit-flash');
+        } else if (type === 'defend') {
+            j.enDefense = true;
+            j.energie = Math.min(j.energieMax, j.energie + 1);
+            AudioFX.shield();
+            spawnFloatingText(playerCard, 'GARDE +1⚡', 'text-sky-300');
+            ecrireLog(`🛡️ Vous levez votre bouclier et concentrez votre énergie.`);
+        } else if (type === 'pray') {
+            const soin = 8 + j.niveau * 2;
+            j.pv = Math.min(j.pvMax, j.pv + soin);
+            AudioFX.pray();
+            flashElement(playerSprite, 'heal-flash');
+            spawnFloatingText(playerCard, `+${soin} PV`, 'text-emerald-400');
+            ecrireLog(`🙏 Votre prière apaise vos blessures (<span class="text-emerald-400">+${soin} PV</span>).`);
+        } else if (type === 'divine') {
+            if (j.energie < j.energieMax) { setCombatButtonsDisabled(false); return; }
+            const dmg = Math.max(1, Math.floor(getAtk() * 2.3) - e.defense);
+            e.pv = Math.max(0, e.pv - dmg);
+            j.energie = 0;
+            AudioFX.divine();
+            flashElement(arena, 'shake');
+            flashElement(enemySprite, 'holy-flash');
+            spawnFloatingText(enemyCard, `-${dmg} ✨`, 'text-amber-200');
+            ecrireLog(`✨ <strong class="text-amber-300">Souffle Divin !</strong> Une lumière purificatrice inflige ${dmg} dégâts à ${e.nom}.`);
+        }
+
+        updateCombatUI();
+
+        if (e.pv <= 0) {
+            ecrireLog(`💀 <strong class="text-amber-300">${e.nom}</strong> s'effondre !`);
+            finCombat(true);
+            return;
+        }
+        setTimeout(tourEnnemi, 950);
+    }
+
+    function tourEnnemi() {
+        const j = state.joueur;
+        const e = ennemiActuel;
+        if (!e || e.pv <= 0) return;
+
+        let dmg = Math.max(1, e.attaque - getDef() + Math.floor(Math.random() * 2));
+        if (j.enDefense) {
+            dmg = Math.max(1, Math.floor(dmg / 2));
+            ecrireLog(`🛡️ Votre garde absorbe la moitié du coup.`);
+        }
+        j.pv = Math.max(0, j.pv - dmg);
+        j.enDefense = false;
+
+        AudioFX.hit();
+        flashElement(document.getElementById('player-sprite-wrap'), 'hit-flash');
+        flashElement(document.getElementById('combat-arena'), 'shake');
+        spawnFloatingText(document.getElementById('card-player'), `-${dmg}`, 'text-red-500');
+        ecrireLog(`👹 ${e.nom} vous inflige <strong class="text-red-400">${dmg} dégâts</strong>.`);
+
+        updateCombatUI();
+
+        if (j.pv <= 0) {
+            ecrireLog(`☠️ Vous tombez sur le champ de bataille...`);
+            finCombat(false);
+            return;
+        }
+        setCombatButtonsDisabled(false);
+    }
+
+    function finCombat(victoire) {
+        document.getElementById('combat-actions').classList.add('hidden');
+        const endWrap = document.getElementById('combat-end-buttons');
+        endWrap.classList.remove('hidden');
+
+        if (victoire) {
+            AudioFX.victory();
+            const e = ennemiActuel;
+            const or = e.or[0] + Math.floor(Math.random() * (e.or[1] - e.or[0] + 1));
+            state.joueur.or += or;
+            ecrireLog(`💰 Vous récupérez <strong class="text-amber-400">${or} pièces d'or</strong>.`);
+            gagnerXP(e.xp);
+
+            if (Math.random() < (e.estBoss ? 1 : 0.25)) {
+                state.joueur.clefs++;
+                ecrireLog(`🔑 Vous trouvez une <strong class="text-sky-300">Clef de Fer</strong> !`);
+                showToast('🔑 +1 Clef de Fer trouvée !');
+            }
+
+            if (state.zoneActuelle === 'foret') {
+                if (e.estBoss) {
+                    majQuetes('boss_foret', 1);
+                    state.progression.victoiresForet = 0;
+                    state.progression.combatsAvantBossForet = 5;
+                    if (!state.progression.donjonDebloque) {
+                        state.progression.donjonDebloque = true;
+                        showModal('🏰 Donjon Oublié Débloqué !', 'Le Troll Affamé est vaincu. Les portes lourdes du Donjon Oublié s\'ouvrent désormais sur la Carte du Monde.');
+                    }
+                } else {
+                    state.progression.victoiresForet++;
+                    majQuetes('victoires_foret', 1);
+                }
+            } else if (state.zoneActuelle === 'donjon') {
+                if (e.estBoss) {
+                    majQuetes('boss_donjon', 1);
+                    state.progression.victoiresDonjon = 0;
+                    state.progression.bossDonjonVaincu = true;
+                    showModal('👑 Gloire au Chevalier !', 'Vous avez terrassé le Seigneur des Cendres ! Le royaume retrouve un fragile espoir... mais les ténèbres rôdent toujours.');
+                } else {
+                    state.progression.victoiresDonjon++;
+                }
+            }
+
+            document.getElementById('btn-continue-zone').classList.remove('hidden');
+            document.getElementById('combat-turn-text').textContent = 'Victoire !';
+        } else {
+            AudioFX.defeat();
+            document.getElementById('btn-continue-zone').classList.add('hidden');
+            document.getElementById('combat-turn-text').textContent = 'Défaite...';
+            state.joueur.pv = Math.max(1, Math.floor(state.joueur.pvMax * 0.5));
+            showToast('Vous battez en retraite au Havre des Cendres.');
+        }
+
+        updateCombatUI();
+        sauvegarder(true);
+    }
+
+    // =========================================================================
+    // 10. ANIMATION DES BRAISES (Canvas)
+    // =========================================================================
+    function initEmbers() {
+        const canvas = document.getElementById('embers-canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h, embers = [];
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (let i = 0; i < 38; i++) {
+            embers.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: 1 + Math.random() * 2.2,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: -0.25 - Math.random() * 0.55,
+                alpha: 0.2 + Math.random() * 0.6,
+                gold: Math.random() > 0.35
+            });
+        }
+
+        function tick() {
+            ctx.clearRect(0, 0, w, h);
+            embers.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+                if (p.x < -10) p.x = w + 10;
+                if (p.x > w + 10) p.x = -10;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.gold
+                    ? `rgba(212, 175, 55, ${p.alpha})`
+                    : `rgba(209, 56, 58, ${p.alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(tick);
+        }
+        tick();
+    }
+
+    // =========================================================================
+    // 11. ÉVÉNEMENTS & DÉMARRAGE
+    // =========================================================================
+    document.getElementById('btn-nav-carte').addEventListener('click', () => showScreen('carte'));
+    document.getElementById('btn-nav-inventaire').addEventListener('click', () => showScreen('inventaire'));
+    document.getElementById('btn-mute-global').addEventListener('click', () => AudioFX.toggleMute());
+    document.getElementById('btn-reset-global').addEventListener('click', reinitialiserPartie);
+
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => showScreen(btn.dataset.goto));
+    });
+
+    document.getElementById('node-village').addEventListener('click', () => showScreen('village'));
+    document.getElementById('node-foret').addEventListener('click', () => demarrerCombat('foret'));
+    document.getElementById('node-donjon').addEventListener('click', () => {
+        if (!state.progression.donjonDebloque) {
+            showModal('🔒 Donjon verrouillé', 'Vainquez d\'abord le Troll Affamé dans la Forêt Maudite pour briser le sceau du Donjon.');
+            return;
+        }
+        demarrerCombat('donjon');
+    });
+
+    document.getElementById('btn-open-marchand').addEventListener('click', () => showScreen('marchand'));
+    document.getElementById('btn-open-taverne').addEventListener('click', () => showScreen('taverne'));
+    document.getElementById('btn-open-barde').addEventListener('click', () => showScreen('barde'));
+
+    document.getElementById('btn-rest-tavern').addEventListener('click', () => {
+        if (state.joueur.or < 5) {
+            showToast('❌ Pas assez d\'or (5 Or requis).');
+            return;
+        }
+        if (state.joueur.pv >= state.joueur.pvMax) {
+            showToast('Vos PV sont déjà au maximum.');
+            return;
+        }
+        state.joueur.or -= 5;
+        state.joueur.pv = state.joueur.pvMax;
+        AudioFX.pray();
+        document.getElementById('taverne-hp-text').textContent = `${state.joueur.pv} / ${state.joueur.pvMax}`;
+        updateHUD();
+        showToast('🛌 Vous avez récupéré tous vos PV !');
+        sauvegarder(true);
+    });
+
+    document.getElementById('btn-act-attack').addEventListener('click', () => actionJoueur('attack'));
+    document.getElementById('btn-act-defend').addEventListener('click', () => actionJoueur('defend'));
+    document.getElementById('btn-act-pray').addEventListener('click', () => actionJoueur('pray'));
+    document.getElementById('btn-act-divine').addEventListener('click', () => actionJoueur('divine'));
+
+    document.getElementById('btn-combat-flee').addEventListener('click', () => showScreen('carte'));
+    document.getElementById('btn-continue-zone').addEventListener('click', () => demarrerCombat(state.zoneActuelle));
+    document.getElementById('btn-back-map-end').addEventListener('click', () => showScreen('carte'));
+
+    window.addEventListener('load', () => {
+        initEmbers();
+        const loaded = charger();
+        updateHUD();
+        if (loaded) showToast('💾 Sauvegarde chargée');
+    });
+    </script>
+</body>
+</html>

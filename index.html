@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Knight — Chevalier des Ténèbres</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/styles/main.css">
+</head>
+<body class="selection:bg-red-900 selection:text-amber-100">
+
+    <!-- Fond animé de braises & cendres -->
+    <canvas id="embers-canvas"></canvas>
+
+    <!-- Conteneur de toasts (notifications) -->
+    <div id="toast-container"></div>
+
+    <!-- Modale personnalisée (jamais d'alert/confirm) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="gothic-panel rounded-2xl max-w-md w-full p-6 text-center relative">
+            <h3 id="modal-title" class="font-display text-2xl font-bold text-amber-300 mb-3">Titre</h3>
+            <p id="modal-message" class="text-lg text-[#e5dec9] leading-relaxed mb-6">Message</p>
+            <div id="modal-buttons" class="flex justify-center gap-3 flex-wrap"></div>
+        </div>
+    </div>
+
+    <div class="app-shell max-w-5xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+        <!-- En-tête & barre de stats globale -->
+        <header class="gothic-panel rounded-2xl p-3 sm:p-4 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center justify-between sm:justify-start gap-3">
+                    <div class="w-10 h-10 rounded-full border border-amber-500/60 bg-black/60 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z"/>
+                            <path d="M12 7v10M8.5 10.5L12 7l3.5 3.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-display text-xl sm:text-2xl font-black tracking-wider text-amber-300 leading-none">
+                            PROJECT KNIGHT
+                        </h1>
+                        <p class="text-xs sm:text-sm italic text-[#a89f8a]">Chevalier des Ténèbres</p>
+                    </div>
+                </div>
+
+                <!-- Contrôles rapides -->
+                <div class="flex items-center gap-2 flex-wrap justify-end">
+                    <button id="btn-nav-carte" class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" title="Carte du Monde">
+                        🗺️ Carte
+                    </button>
+                    <button id="btn-nav-inventaire" class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" title="Inventaire">
+                        🎒 Sac
+                    </button>
+                    <button id="btn-mute-global" class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" title="Couper / activer le son">
+                        🔊
+                    </button>
+                    <button id="btn-reset-global" class="btn-gothic btn-crimson rounded-lg px-3 py-2 text-xs sm:text-sm" title="Nouvelle partie">
+                        🆕
+                    </button>
+                </div>
+            </div>
+
+            <div class="gothic-divider my-3"></div>
+
+            <!-- Stats rapides du héros -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs sm:text-sm">
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-[#a89f8a]">Niveau</span>
+                    <span id="hud-niveau" class="font-display font-bold text-amber-300">Nv. 1</span>
+                </div>
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-[#a89f8a]">PV</span>
+                    <span id="hud-pv" class="font-bold text-red-400">30 / 30</span>
+                </div>
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-[#a89f8a]">XP</span>
+                    <span id="hud-xp" class="font-bold text-amber-200">0 / 20</span>
+                </div>
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-[#a89f8a]">Or</span>
+                    <span id="hud-or" class="font-bold text-amber-400">0</span>
+                </div>
+                <div class="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between col-span-2 sm:col-span-1">
+                    <span class="text-[#a89f8a]">Clefs de Fer</span>
+                    <span id="hud-clefs" class="font-bold text-sky-300">0 🔑</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===================================================== -->
+        <!-- 1. ÉCRAN : CARTE DU MONDE                             -->
+        <!-- ===================================================== -->
+        <section id="screen-carte" class="screen active">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#e5dec9]">Carte du Royaume</h2>
+                        <p class="text-sm sm:text-base text-[#a89f8a]">Choisissez votre destination, Chevalier.</p>
+                    </div>
+                    <div id="map-boss-progress" class="text-xs sm:text-sm bg-black/50 border border-amber-500/30 rounded-lg px-3 py-2 text-amber-200">
+                        Forêt : 0 / 5 avant le Boss
+                    </div>
+                </div>
+
+                <!-- Carte SVG interactive -->
+                <div class="relative w-full aspect-[16/10] sm:aspect-[16/8.5] rounded-xl overflow-hidden border border-amber-500/30 bg-[#0d0d12]">
+                    <svg viewBox="0 0 800 450" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <radialGradient id="mapBg" cx="50%" cy="50%" r="70%">
+                                <stop offset="0%" stop-color="#1e1b18"/>
+                                <stop offset="55%" stop-color="#121114"/>
+                                <stop offset="100%" stop-color="#070709"/>
+                            </radialGradient>
+                            <radialGradient id="forestGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#1f3b2c" stop-opacity="0.65"/>
+                                <stop offset="100%" stop-color="#1f3b2c" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="dungeonGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#6b1d20" stop-opacity="0.65"/>
+                                <stop offset="100%" stop-color="#6b1d20" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="villageGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#8f6b24" stop-opacity="0.55"/>
+                                <stop offset="100%" stop-color="#8f6b24" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Fond parchemin sombre -->
+                        <rect width="800" height="450" fill="url(#mapBg)"/>
+
+                        <!-- Reliefs montagneux -->
+                        <g fill="#19181f" stroke="#2c2930" stroke-width="1.5" opacity="0.9">
+                            <path d="M0 160 L70 90 L135 145 L210 75 L295 160 Z"/>
+                            <path d="M490 155 L560 70 L625 130 L710 55 L800 155 Z"/>
+                            <path d="M270 390 L330 330 L395 375 L460 320 L535 390 Z"/>
+                        </g>
+
+                        <!-- Rivière spectrale -->
+                        <path d="M0 320 Q 160 280 280 350 T 560 310 T 800 360" fill="none" stroke="#213542" stroke-width="16" opacity="0.7"/>
+                        <path d="M0 320 Q 160 280 280 350 T 560 310 T 800 360" fill="none" stroke="#3c6078" stroke-width="3" opacity="0.5"/>
+
+                        <!-- Halos des zones -->
+                        <circle cx="195" cy="185" r="105" fill="url(#villageGlow)"/>
+                        <circle cx="395" cy="295" r="115" fill="url(#forestGlow)"/>
+                        <circle cx="620" cy="215" r="120" fill="url(#dungeonGlow)"/>
+
+                        <!-- Arbres stylisés de la Forêt -->
+                        <g fill="#162920" stroke="#2a4738" stroke-width="1" opacity="0.85">
+                            <polygon points="340,265 352,235 364,265"/>
+                            <polygon points="425,270 439,236 453,270"/>
+                            <polygon points="365,340 378,308 391,340"/>
+                            <polygon points="445,335 457,305 469,335"/>
+                            <polygon points="325,315 336,288 347,315"/>
+                        </g>
+
+                        <!-- Chemins pointillés -->
+                        <path d="M195 185 Q 280 245 395 295" fill="none" stroke="#d4af37" stroke-width="3" stroke-dasharray="7,7" opacity="0.65"/>
+                        <path d="M395 295 Q 520 280 620 215" fill="none" stroke="#9e2a2b" stroke-width="3" stroke-dasharray="7,7" opacity="0.65"/>
+
+                        <!-- Rose des vents -->
+                        <g transform="translate(82, 378)" opacity="0.45" stroke="#d4af37" fill="none">
+                            <circle r="28" stroke-width="1"/>
+                            <path d="M0 -34 L5 -5 L34 0 L5 5 L0 34 L-5 5 L-34 0 L-5 -5 Z" fill="#d4af37" fill-opacity="0.25"/>
+                            <text x="0" y="-38" text-anchor="middle" fill="#e5dec9" font-size="11" font-family="Cinzel">N</text>
+                        </g>
+
+                        <!-- Brume légère -->
+                        <ellipse class="fog-layer" cx="400" cy="400" rx="450" ry="70" fill="#1a1d24" opacity="0.4"/>
+                    </svg>
+
+                    <!-- Nœud : Village -->
+                    <button id="node-village" class="map-node absolute cursor-pointer flex flex-col items-center focus:outline-none" style="top: 41%; left: 24.5%; transform: translate(-50%, -50%);">
+                        <div class="map-node-ring w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#1a1510] border-2 border-amber-400 flex items-center justify-center p-2">
+                            <svg viewBox="0 0 24 24" class="w-9 h-9 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M3 11l9-7 9 7"/>
+                                <path d="M5 10v10h14V10"/>
+                                <path d="M10 20v-5h4v5"/>
+                            </svg>
+                        </div>
+                        <span class="mt-2 px-2.5 py-0.5 rounded bg-black/80 border border-amber-500/40 font-display text-xs sm:text-sm font-bold text-amber-200 whitespace-nowrap">
+                            Havre des Cendres
+                        </span>
+                    </button>
+
+                    <!-- Nœud : Forêt Maudite -->
+                    <button id="node-foret" class="map-node absolute cursor-pointer flex flex-col items-center focus:outline-none" style="top: 66%; left: 49.5%; transform: translate(-50%, -50%);">
+                        <div class="map-node-ring w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#0f1c15] border-2 border-emerald-400/80 flex items-center justify-center p-2">
+                            <svg viewBox="0 0 24 24" class="w-9 h-9 text-emerald-300" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M12 2L6 10h3l-4 7h14l-4-7h3L12 2z"/>
+                                <path d="M12 17v5"/>
+                            </svg>
+                        </div>
+                        <span class="mt-2 px-2.5 py-0.5 rounded bg-black/80 border border-emerald-500/40 font-display text-xs sm:text-sm font-bold text-emerald-200 whitespace-nowrap">
+                            Forêt Maudite
+                        </span>
+                    </button>
+
+                    <!-- Nœud : Donjon Oublié -->
+                    <button id="node-donjon" class="map-node locked absolute flex flex-col items-center focus:outline-none" style="top: 47%; left: 77.5%; transform: translate(-50%, -50%);" title="Vainquez le Boss de la Forêt Maudite pour déverrouiller">
+                        <div id="node-donjon-ring" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#1c0f11] border-2 border-red-500/70 flex items-center justify-center p-2 relative">
+                            <svg viewBox="0 0 24 24" class="w-9 h-9 text-red-400" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M4 21V9l4-4 4 4 4-4 4 4v12H4z"/>
+                                <path d="M10 21v-5a2 2 0 0 1 4 0v5"/>
+                            </svg>
+                            <span id="donjon-lock-badge" class="absolute -top-1 -right-1 text-base">🔒</span>
+                        </div>
+                        <span id="donjon-label" class="mt-2 px-2.5 py-0.5 rounded bg-black/80 border border-red-500/40 font-display text-xs sm:text-sm font-bold text-red-300 whitespace-nowrap">
+                            Donjon Oublié 🔒
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Légende rapide -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-sm">
+                    <div class="bg-black/40 border border-amber-500/20 rounded-xl p-3">
+                        <p class="font-display font-bold text-amber-300">🏘️ Havre des Cendres</p>
+                        <p class="text-[#a89f8a] text-xs mt-1">Marchand, Taverne et Journal des quêtes du Barde.</p>
+                    </div>
+                    <div class="bg-black/40 border border-emerald-500/20 rounded-xl p-3">
+                        <p class="font-display font-bold text-emerald-300">🌲 Forêt Maudite</p>
+                        <p class="text-[#a89f8a] text-xs mt-1">Créatures de l'ombre et leur boss : le <strong class="text-emerald-200">Troll Affamé</strong>.</p>
+                    </div>
+                    <div class="bg-black/40 border border-red-500/20 rounded-xl p-3">
+                        <p class="font-display font-bold text-red-300">🏰 Donjon Oublié</p>
+                        <p class="text-[#a89f8a] text-xs mt-1">Débloqué après le Boss de la Forêt. Gardé par le <strong class="text-red-200">Seigneur des Cendres</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 2. ÉCRAN : COMBAT                                     -->
+        <!-- ===================================================== -->
+        <section id="screen-combat" class="screen">
+            <div id="combat-arena" class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span id="combat-zone-badge" class="font-display text-xs uppercase tracking-widest px-2.5 py-1 rounded bg-emerald-950/70 border border-emerald-500/40 text-emerald-300">
+                            Forêt Maudite
+                        </span>
+                        <h2 id="combat-turn-text" class="font-display text-lg sm:text-xl font-bold text-amber-200 mt-1">
+                            Votre tour
+                        </h2>
+                    </div>
+                    <button id="btn-combat-flee" class="btn-gothic rounded-lg px-3 py-1.5 text-xs sm:text-sm">
+                        ↩️ Replier
+                    </button>
+                </div>
+
+                <!-- Cartes des combattants -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <!-- Joueur -->
+                    <div id="card-player" class="relative bg-[#14141c] border border-amber-500/35 rounded-xl p-4 flex flex-col items-center">
+                        <div id="player-sprite-wrap" class="relative w-32 h-32 sm:w-36 sm:h-36 mb-2 flex items-center justify-center rounded-xl bg-gradient-to-b from-amber-900/20 to-black/60 border border-amber-500/25">
+                            <!-- SVG Chevalier injecté via JS -->
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-amber-200">Chevalier</h3>
+                        <p id="player-stats-mini" class="text-xs text-[#a89f8a] mb-3">ATQ 6 • DÉF 2</p>
+
+                        <!-- PV -->
+                        <div class="w-full mb-2">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-red-300 font-semibold">Points de Vie</span>
+                                <span id="combat-player-hp-text" class="font-bold">30 / 30</span>
+                            </div>
+                            <div class="stat-bar-track h-4">
+                                <div id="combat-player-hp-bar" class="bar-fill bar-hp" style="width: 100%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- XP -->
+                        <div class="w-full mb-2">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-amber-300 font-semibold">Expérience</span>
+                                <span id="combat-player-xp-text">0 / 20</span>
+                            </div>
+                            <div class="stat-bar-track h-2.5">
+                                <div id="combat-player-xp-bar" class="bar-fill bar-xp" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Énergie -->
+                        <div class="w-full">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-sky-300 font-semibold">Énergie Sacrée</span>
+                                <span id="combat-player-energy-text">0 / 3 ⚡</span>
+                            </div>
+                            <div class="stat-bar-track h-2.5">
+                                <div id="combat-player-energy-bar" class="bar-fill bar-energy" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ennemi -->
+                    <div id="card-enemy" class="relative bg-[#14141c] border border-red-500/35 rounded-xl p-4 flex flex-col items-center">
+                        <div id="enemy-sprite-wrap" class="relative w-32 h-32 sm:w-36 sm:h-36 mb-2 flex items-center justify-center rounded-xl bg-gradient-to-b from-red-900/25 to-black/60 border border-red-500/25">
+                            <!-- SVG Ennemi injecté via JS -->
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="combat-enemy-name" class="font-display text-xl font-bold text-red-300">Ennemi</h3>
+                            <span id="combat-boss-tag" class="hidden text-[10px] font-display font-bold uppercase px-2 py-0.5 rounded bg-red-800 border border-red-400 text-white">Boss</span>
+                        </div>
+                        <p id="enemy-stats-mini" class="text-xs text-[#a89f8a] mb-3">ATQ 4 • DÉF 1</p>
+
+                        <!-- PV Ennemi -->
+                        <div class="w-full mt-auto mb-2">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-red-300 font-semibold">Vitalité adverse</span>
+                                <span id="combat-enemy-hp-text" class="font-bold">18 / 18</span>
+                            </div>
+                            <div class="stat-bar-track h-4">
+                                <div id="combat-enemy-hp-bar" class="bar-fill bar-hp-enemy" style="width: 100%;"></div>
+                            </div>
+                        </div>
+
+                        <p id="combat-enemy-desc" class="text-xs italic text-[#a89f8a] text-center mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Journal de combat -->
+                <div id="combat-log" class="gothic-scroll bg-black/65 border border-white/10 rounded-xl p-3 h-28 sm:h-32 overflow-y-auto text-sm space-y-1 mb-4"></div>
+
+                <!-- Actions -->
+                <div id="combat-actions" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+                    <button id="btn-act-attack" class="btn-gothic btn-crimson rounded-xl py-3 px-2 text-sm">
+                        ⚔️ Attaquer
+                    </button>
+                    <button id="btn-act-defend" class="btn-gothic rounded-xl py-3 px-2 text-sm">
+                        🛡️ Défendre
+                    </button>
+                    <button id="btn-act-pray" class="btn-gothic btn-spectral rounded-xl py-3 px-2 text-sm">
+                        🙏 Prière
+                    </button>
+                    <button id="btn-act-divine" class="btn-gothic btn-gold rounded-xl py-3 px-2 text-sm" disabled>
+                        ✨ Souffle (3⚡)
+                    </button>
+                </div>
+
+                <!-- Raccourcis objets en combat -->
+                <div id="combat-items-bar" class="flex items-center justify-center gap-2 flex-wrap pt-2 border-t border-white/10"></div>
+
+                <!-- Fin de combat -->
+                <div id="combat-end-buttons" class="hidden flex items-center justify-center gap-3 flex-wrap mt-4 pt-4 border-t border-amber-500/25">
+                    <button id="btn-continue-zone" class="btn-gothic btn-crimson rounded-xl px-5 py-3 text-sm sm:text-base">
+                        ⚔️ Continuer dans la zone
+                    </button>
+                    <button id="btn-back-map-end" class="btn-gothic rounded-xl px-5 py-3 text-sm sm:text-base">
+                        🗺️ Retour à la carte
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 3. ÉCRAN : VILLAGE (HAVRE DES CENDRES)                -->
+        <!-- ===================================================== -->
+        <section id="screen-village" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="text-center mb-6">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-300">Havre des Cendres</h2>
+                    <p class="text-[#a89f8a] italic mt-1">Un refuge fragile au milieu des ténèbres.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <button id="btn-open-marchand" class="btn-gothic rounded-2xl p-5 flex flex-col items-center text-center gap-2">
+                        <span class="text-3xl">🛒</span>
+                        <span class="font-display text-lg text-amber-200">Marchand ambulant</span>
+                        <span class="text-xs text-[#a89f8a] font-normal font-serif">Potions, élixirs, équipement et coffre mystère.</span>
+                    </button>
+                    <button id="btn-open-taverne" class="btn-gothic rounded-2xl p-5 flex flex-col items-center text-center gap-2">
+                        <span class="text-3xl">🍺</span>
+                        <span class="font-display text-lg text-amber-200">Taverne du Corbeau</span>
+                        <span class="text-xs text-[#a89f8a] font-normal font-serif">Reposez-vous près du feu pour restaurer vos PV.</span>
+                    </button>
+                    <button id="btn-open-barde" class="btn-gothic rounded-2xl p-5 flex flex-col items-center text-center gap-2">
+                        <span class="text-3xl">📜</span>
+                        <span class="font-display text-lg text-amber-200">Barde & Quêtes</span>
+                        <span class="text-xs text-[#a89f8a] font-normal font-serif">Consultez vos exploits et réclamez vos récompenses.</span>
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <button class="btn-gothic rounded-xl px-6 py-2.5 text-sm" data-goto="carte">
+                        🗺️ Retour à la carte
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3A. MARCHAND -->
+        <section id="screen-marchand" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-amber-300">🛒 Marchand ambulant</h2>
+                        <p class="text-sm text-[#a89f8a]">« Tout a un prix dans ce royaume déchu... »</p>
+                    </div>
+                    <button class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" data-goto="village">
+                        ← Village
+                    </button>
+                </div>
+
+                <div id="shop-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+            </div>
+        </section>
+
+        <!-- 3B. TAVERNE -->
+        <section id="screen-taverne" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6 text-center">
+                <h2 class="font-display text-2xl font-bold text-amber-300 mb-2">🍺 Taverne du Corbeau</h2>
+                <p class="text-[#a89f8a] italic max-w-md mx-auto mb-6">
+                    Le feu crépite doucement. Pour quelques pièces d'or, une couche chaude vous rendra toutes vos forces.
+                </p>
+                <div class="bg-black/45 border border-amber-500/25 rounded-xl p-5 max-w-sm mx-auto mb-6">
+                    <p class="text-sm text-[#a89f8a] mb-1">Vos PV actuels</p>
+                    <p id="taverne-hp-text" class="font-display text-2xl font-bold text-red-400 mb-4">30 / 30</p>
+                    <button id="btn-rest-tavern" class="btn-gothic btn-gold w-full rounded-xl py-3 text-sm sm:text-base">
+                        🛏️ Se reposer — 5 Or
+                    </button>
+                </div>
+                <button class="btn-gothic rounded-xl px-6 py-2.5 text-sm" data-goto="village">
+                    ← Retour au village
+                </button>
+            </div>
+        </section>
+
+        <!-- 3C. BARDE / QUÊTES -->
+        <section id="screen-barde" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-amber-300">📜 Journal des Quêtes</h2>
+                        <p class="text-sm text-[#a89f8a]">Les chants du Barde honorent les braves.</p>
+                    </div>
+                    <button class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" data-goto="village">
+                        ← Village
+                    </button>
+                </div>
+                <div id="quests-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 4. ÉCRAN : INVENTAIRE                                 -->
+        <!-- ===================================================== -->
+        <section id="screen-inventaire" class="screen">
+            <div class="gothic-panel rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <h2 class="font-display text-2xl font-bold text-amber-300">🎒 Besace du Chevalier</h2>
+                    <button class="btn-gothic rounded-lg px-3 py-2 text-xs sm:text-sm" data-goto="carte">
+                        🗺️ Carte
+                    </button>
+                </div>
+
+                <div class="mb-4 rounded-xl border border-amber-500/20 bg-black/35 p-4">
+                    <h3 class="font-display text-lg font-bold text-amber-200 mb-3">Équipement porté</h3>
+                    <div id="equipment-slots" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Caractéristiques -->
+                    <div class="bg-black/45 border border-amber-500/20 rounded-xl p-4">
+                        <h3 class="font-display text-lg font-bold text-amber-200 mb-3">Caractéristiques</h3>
+                        <ul id="inv-stats-list" class="space-y-2 text-sm sm:text-base"></ul>
+                    </div>
+
+                    <!-- Objets -->
+                    <div class="bg-black/45 border border-amber-500/20 rounded-xl p-4">
+                        <h3 class="font-display text-lg font-bold text-amber-200 mb-3">Objets & Clefs</h3>
+                        <ul id="inv-items-list" class="space-y-2 text-sm sm:text-base"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
